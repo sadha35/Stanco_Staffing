@@ -87,53 +87,26 @@ def admin_overall_selections(request):
 @require_POST
 def onboard_team(request):
     name = (request.POST.get("name") or "").strip()
-    assigned_value = (request.POST.get("assigned_lead") or request.POST.get("manager_id") or "").strip()
 
-    if not name or not assigned_value:
-        messages.error(request, "Team name and assigned lead are required.")
+    if not name:
+        messages.error(request, "Team name is required.")
         return redirect("dashboards:admin_overview")
 
     if Team.objects.filter(name__iexact=name).exists():
         messages.error(request, f"A team named '{name}' already exists.")
         return redirect("dashboards:admin_overview")
 
-    lead_role = Team.LeadRole.MANAGER
-    lead_user = None
-    manager = None
-
-    if ":" in assigned_value:
-        prefix, obj_id = assigned_value.split(":", 1)
-        if prefix == "MANAGER":
-            manager = Manager.objects.select_related("user").filter(pk=obj_id).first()
-            lead_user = manager.user if manager else None
-            lead_role = Team.LeadRole.MANAGER
-        elif prefix == "EMPLOYEE":
-            emp = TeamMember.objects.select_related("user", "manager").filter(pk=obj_id).first()
-            if emp:
-                lead_user = emp.user
-                manager = emp.manager
-                lead_role = Team.LeadRole.EMPLOYEE
-        elif prefix == "BUSINESS_HEAD":
-            bh = User.objects.filter(pk=obj_id).first()
-            if bh:
-                lead_user = bh
-                manager = Manager.objects.first()
-                lead_role = Team.LeadRole.BUSINESS_HEAD
-    else:
-        manager = Manager.objects.select_related("user").filter(pk=assigned_value).first()
-        lead_user = manager.user if manager else None
-        lead_role = Team.LeadRole.MANAGER
-
+    manager = Manager.objects.select_related("user").first()
     if not manager:
-        messages.error(request, "Selected assigned manager/lead could not be resolved.")
+        messages.error(request, "Please create a Manager login first before onboarding a team.")
         return redirect("dashboards:admin_overview")
 
     team = Team.objects.create(
         name=name,
         category=Team.Category.GENERAL_STAFFING,
         manager=manager,
-        lead_user=lead_user,
-        lead_role=lead_role,
+        lead_user=manager.user,
+        lead_role=Team.LeadRole.MANAGER,
         is_active=True,
     )
     AuditLog.objects.create(
@@ -141,13 +114,8 @@ def onboard_team(request):
         action="ONBOARD_TEAM",
         entity_type="Team",
         entity_id=str(team.id),
-        changes_json={
-            "name": team.name,
-            "category": team.category,
-            "lead_role": team.lead_role,
-            "lead_user": lead_user.full_name if lead_user else manager.user.full_name,
-        },
+        changes_json={"name": team.name, "category": team.category},
         ip_address=request.META.get("REMOTE_ADDR"),
     )
-    messages.success(request, f"Onboarded new team '{team.name}' ({team.get_lead_role_display()}).")
+    messages.success(request, f"Onboarded new General Staffing team '{team.name}'.")
     return redirect("dashboards:admin_overview")

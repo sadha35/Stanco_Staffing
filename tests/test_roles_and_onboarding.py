@@ -99,8 +99,16 @@ def test_super_admin_sidebar_user_creation_and_manager_reassignment(client):
     assert "Overall Selections Directory" not in html
     assert "Team Selections vs Joining" not in html
     assert "Pending to Join" not in html
-    assert "Business Head" in html
-    assert "Employee" in html
+    assert "Assigned Manager / Lead" not in html
+
+    # Users & Manager Assignment includes Employee, Manager, Stanco Business Head + mandatory General Staffing
+    users_page = client.get(reverse("accounts:user_management"))
+    assert users_page.status_code == 200
+    u_html = users_page.content.decode()
+    assert "Employee" in u_html
+    assert "Manager" in u_html
+    assert "Stanco Business Head" in u_html
+    assert "General Staffing" in u_html
     for removed in [
         "Client Master",
         "Active Job Requirements",

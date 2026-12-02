@@ -106,7 +106,7 @@
     </div>
   </div>
 
-  <!-- Onboard New Team Drawer (Assigned Manager list includes Business Head, Manager, Employee) -->
+  <!-- Onboard New Team Drawer (Team Name + Mandatory General Staffing Category only) -->
   <div x-show="teamDrawer" x-cloak class="fixed inset-0 z-50 flex justify-end bg-black/55">
     <div @click.outside="teamDrawer = false" class="w-full max-w-md stanco-surface border-l stanco-border h-full flex flex-col shadow-2xl">
       <div class="stanco-navy-bg px-5 py-3.5 flex items-center justify-between text-white">
@@ -120,29 +120,9 @@
           <input type="text" name="name" required placeholder="e.g. Chennai General Staffing Squad" class="stanco-input" />
         </div>
         <div>
-          <label class="block text-xs font-semibold stanco-text-secondary mb-1">Team Category *</label>
+          <label class="block text-xs font-semibold stanco-text-secondary mb-1">Team Category (Mandatory) *</label>
           <select name="category" required class="stanco-input">
             <option value="GENERAL_STAFFING" selected>General Staffing</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold stanco-text-secondary mb-1">Assigned Manager / Lead (Employee, Manager, Business Head) *</label>
-          <select name="assigned_lead" required class="stanco-input">
-            <optgroup label="Business Head">
-              {% for bh in business_heads %}
-              <option value="BUSINESS_HEAD:{{ bh.id }}">{{ bh.full_name }} — Business Head</option>
-              {% endfor %}
-            </optgroup>
-            <optgroup label="Manager">
-              {% for m in managers %}
-              <option value="MANAGER:{{ m.id }}" {% if forloop.first %}selected{% endif %}>{{ m.user.full_name }} ({{ m.employee_code }}) — Manager</option>
-              {% endfor %}
-            </optgroup>
-            <optgroup label="Employee">
-              {% for emp in employees %}
-              <option value="EMPLOYEE:{{ emp.id }}">{{ emp.user.full_name }} ({{ emp.employee_code }}) — Employee</option>
-              {% endfor %}
-            </optgroup>
           </select>
         </div>
         <div class="pt-3 border-t stanco-border flex justify-end gap-2">

@@ -149,9 +149,9 @@
           <div>
             <label class="block text-xs font-semibold stanco-text-secondary mb-1">Role *</label>
             <select name="role_code" x-model="roleCode" required class="stanco-input">
-              <option value="RECRUITER">Team Member / Recruiter</option>
+              <option value="RECRUITER">Employee</option>
               <option value="MANAGER">Manager</option>
-              <option value="SUPER_ADMIN">Super Admin</option>
+              <option value="SUPER_ADMIN">Stanco Business Head</option>
             </select>
           </div>
           <div>
@@ -160,25 +160,27 @@
           </div>
         </div>
 
-        <div x-show="roleCode === 'MANAGER'" x-cloak>
-          <label class="block text-xs font-semibold stanco-text-secondary mb-1">Department</label>
-          <input type="text" name="department" value="General Staffing" class="stanco-input" />
+        <div>
+          <label class="block text-xs font-semibold stanco-text-secondary mb-1">Department / Vertical (Mandatory) *</label>
+          <select name="department" required class="stanco-input">
+            <option value="General Staffing" selected>General Staffing</option>
+          </select>
         </div>
 
         <div x-show="roleCode === 'RECRUITER'" class="space-y-3">
           <div>
             <label class="block text-xs font-semibold stanco-text-secondary mb-1">Assign Reporting Manager *</label>
-            <select name="manager_id" class="stanco-input">
+            <select name="manager_id" required class="stanco-input">
               {% for m in managers %}
               <option value="{{ m.id }}">{{ m.user.full_name }} ({{ m.employee_code }})</option>
               {% endfor %}
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold stanco-text-secondary mb-1">Assign Team</label>
-            <select name="team_id" class="stanco-input">
+            <label class="block text-xs font-semibold stanco-text-secondary mb-1">Assign Team (General Staffing) *</label>
+            <select name="team_id" required class="stanco-input">
               {% for t in teams %}
-              <option value="{{ t.id }}">{{ t.name }} ({{ t.get_category_display }})</option>
+              <option value="{{ t.id }}">{{ t.name }} (General Staffing)</option>
               {% endfor %}
             </select>
           </div>
