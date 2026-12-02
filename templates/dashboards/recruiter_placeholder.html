@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block page_heading %}Team Member Dashboard{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 p-8 text-center">
+  <h2 class="text-lg font-bold text-slate-800">Welcome, {{ request.user.full_name }}</h2>
+  <p class="text-sm text-slate-500 mt-2">Team Member dashboard, Candidate Sourcing, and Interview Scheduling modules are next in the build sequence.</p>
+</div>
+{% endblock %}

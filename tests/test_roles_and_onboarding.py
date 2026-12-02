@@ -1,0 +1,168 @@
+import pytest
+from django.core.management import call_command
+from django.urls import reverse
+
+from apps.accounts.models import Manager, Team
+from apps.candidates.models import Candidate
+from apps.clients.models import Client
+from apps.vendors.models import Vendor
+
+
+def _login(client, email, password="Stanco@123"):
+    resp = client.post(reverse("accounts:login"), {"username": email, "password": password})
+    assert resp.status_code == 302
+
+
+@pytest.mark.django_db
+def test_super_admin_overall_selections_teams_and_vendor_onboarding(client):
+    call_command("seed_stanco")
+    _login(client, "admin@stancosolutions.com")
+
+    # Overall Selections & Team-Wise view
+    resp = client.get(reverse("dashboards:admin_overview"))
+    assert resp.status_code == 200
+    html = resp.content.decode()
+    assert "A Stanco Solutions App" not in html
+    for vertical in ["IT Team", "Non IT", "PEM Non IT", "General Staffing"]:
+        assert vertical in html
+
+    # Onboard a new team
+    mgr = Manager.objects.first()
+    t_resp = client.post(
+        reverse("dashboards:onboard_team"),
+        {"name": "Bengaluru PEM Squad", "category": Team.Category.PEM_NON_IT, "manager_id": mgr.id},
+    )
+    assert t_resp.status_code == 302
+    assert Team.objects.filter(name="Bengaluru PEM Squad", category=Team.Category.PEM_NON_IT).exists()
+
+    # Vendor Onboarding
+    v_resp = client.post(
+        reverse("vendors:create"),
+        {"name": "PrimeHire Partners", "contact_person": "Anand", "phone": "9840999999", "email": "anand@primehire.in"},
+    )
+    assert v_resp.status_code == 302
+    assert Vendor.objects.filter(name="PrimeHire Partners").exists()
+
+    # Dedicated New Client Master page
+    assert client.get(reverse("clients:new")).status_code == 200
+
+
+@pytest.mark.django_db
+def test_recruiter_daily_reports_with_vendor_source(client):
+    call_command("seed_stanco")
+    _login(client, "prakash@stancosolutions.com")
+
+    resp = client.get(reverse("reports:recruiter_daily"))
+    assert resp.status_code == 200
+    html = resp.content.decode()
+    assert "Candidate Name" in html
+    assert "Client Name" in html
+    assert "Interview Date" in html
+    assert "Work Location" in html
+    assert "Source Type" in html
+
+    apex = Client.objects.get(name="Apex Manufacturing Pvt Ltd")
+    vendor = Vendor.objects.first()
+
+    add_resp = client.post(
+        reverse("reports:recruiter_daily"),
+        {
+            "form_action": "add_entry",
+            "candidate_name": "Karthikeyan S",
+            "client_id": apex.id,
+            "interview_date": "2026-12-03",
+            "work_location": "Chennai",
+            "source_type": Candidate.SourceType.VENDOR,
+            "vendor_id": vendor.id,
+        },
+    )
+    assert add_resp.status_code == 302
+    cand = Candidate.objects.get(full_name="Karthikeyan S")
+    assert cand.vendor_id == vendor.id
+    assert cand.work_location == "Chennai"
+
+
+@pytest.mark.django_db
+def test_super_admin_sidebar_user_creation_and_manager_reassignment(client):
+    call_command("seed_stanco")
+    _login(client, "admin@stancosolutions.com")
+
+    # Super Admin sidebar removes Vendor Onboarding, New Client Master, Daily Reports, Weekly Hiring Review
+    overview = client.get(reverse("dashboards:admin_overview"))
+    assert overview.status_code == 200
+    html = overview.content.decode()
+    assert "Overall Selections — Team-Wise Numbers" in html
+    assert "Overall Selections Directory" not in html
+    for removed in ["Vendor Onboarding", "New Client Master", "Daily Reports", "Weekly Hiring Review"]:
+        assert removed not in html
+
+    # Super Admin creates a new Manager login and a new Employee login
+    mgr_create = client.post(
+        reverse("accounts:user_create"),
+        {
+            "full_name": "Kavitha Manager",
+            "email": "kavitha.mgr@stancosolutions.com",
+            "password": "StrongPass@123",
+            "role_code": "MANAGER",
+            "department": "IT Staffing",
+        },
+    )
+    assert mgr_create.status_code == 302
+    new_mgr = Manager.objects.get(user__email="kavitha.mgr@stancosolutions.com")
+
+    emp_create = client.post(
+        reverse("accounts:user_create"),
+        {
+            "full_name": "Deepak Recruiter",
+            "email": "deepak.rec@stancosolutions.com",
+            "password": "StrongPass@123",
+            "role_code": "RECRUITER",
+            "manager_id": new_mgr.id,
+        },
+    )
+    assert emp_create.status_code == 302
+
+    # Reassign Deepak to Sadhasiva (Manager A)
+    from apps.accounts.models import TeamMember
+    deepak = TeamMember.objects.get(user__email="deepak.rec@stancosolutions.com")
+    sadhasiva = Manager.objects.get(user__email="manager@stancosolutions.com")
+    reassign = client.post(
+        reverse("accounts:assign_employee_manager", args=[deepak.id]),
+        {"manager_id": sadhasiva.id},
+    )
+    assert reassign.status_code == 302
+    deepak.refresh_from_db()
+    assert deepak.manager_id == sadhasiva.id
+
+
+@pytest.mark.django_db
+def test_employee_daily_report_appears_in_manager_notification_and_pending_verification(client):
+    from apps.core.models import Notification
+    from apps.reports.models import DailyReport
+
+    call_command("seed_stanco")
+
+    # Even if Ram's report was previously APPROVED & locked, submitting again moves it to PENDING & notifies Manager
+    _login(client, "ram@stancosolutions.com")
+    submit = client.post(
+        reverse("reports:recruiter_daily"),
+        {"form_action": "submit_daily", "remarks": "Updated evening numbers"},
+    )
+    assert submit.status_code == 302
+
+    ram_report = DailyReport.objects.get(recruiter__user__email="ram@stancosolutions.com")
+    assert ram_report.status == DailyReport.Status.PENDING
+    assert ram_report.is_locked is False
+
+    # Manager logs in and sees Ram in Pending Verification AND in unread Notifications
+    client.post(reverse("accounts:logout"))
+    _login(client, "manager@stancosolutions.com")
+    rep_page = client.get(reverse("reports:daily_reports"))
+    assert rep_page.status_code == 200
+    pending_ids = [r.id for r in rep_page.context["pending_reports"]]
+    assert ram_report.id in pending_ids
+    assert Notification.objects.filter(
+        recipient__email="manager@stancosolutions.com",
+        is_read=False,
+        title__icontains="Ram",
+    ).exists()

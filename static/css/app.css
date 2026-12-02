@@ -1,0 +1,199 @@
+/* ==========================================================================
+   STANCO SOLUTIONS — General Staffing Management Design System
+   Compact Enterprise UI/UX + Windows-Native Typography + Light/Dark Tokens
+   ========================================================================== */
+
+:root {
+  /* Brand Core */
+  --stanco-navy: #102840;
+  --stanco-navy-hover: #0a1929;
+  --stanco-navy-light: #2a4866;
+  --stanco-gold: #ffcb05;
+  --stanco-gold-hover: #e5b500;
+  --stanco-gold-tint: #fff9db;
+
+  /* Neutrals & Surfaces (Light Mode) */
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --border-color: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-on-gold: #102840;
+  --logo-primary: #102840;
+
+  /* Semantic Status */
+  --status-success: #16a34a;
+  --status-success-bg: #dcfce7;
+  --status-warning: #d97706;
+  --status-warning-bg: #fef3c7;
+  --status-error: #dc2626;
+  --status-error-bg: #fee2e2;
+  --status-info: #0284c7;
+  --status-info-bg: #e0f2fe;
+
+  /* Typography */
+  --font-sans: "Segoe UI Variable", "Segoe UI", "Inter", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", monospace;
+}
+
+[data-theme="dark"] {
+  --bg-page: #0a1929;
+  --bg-surface: #102840;
+  --bg-elevated: #1e293b;
+  --border-color: #2c3e50;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-on-gold: #0a1929;
+  --stanco-gold-tint: rgba(255, 203, 5, 0.11);
+  --logo-primary: #ffffff;
+
+  --status-success-bg: rgba(22, 163, 74, 0.16);
+  --status-warning-bg: rgba(217, 119, 6, 0.18);
+  --status-error-bg: rgba(220, 38, 38, 0.16);
+  --status-info-bg: rgba(2, 132, 199, 0.16);
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Surfaces & Borders */
+.stanco-surface {
+  background-color: var(--bg-surface);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.stanco-elevated {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-color);
+}
+
+.stanco-text-primary {
+  color: var(--text-primary);
+}
+
+.stanco-text-secondary {
+  color: var(--text-secondary);
+}
+
+.stanco-border {
+  border-color: var(--border-color);
+}
+
+/* Brand Utilities */
+.stanco-navy-bg {
+  background-color: var(--stanco-navy);
+}
+
+.btn-stanco-gold {
+  background-color: var(--stanco-gold);
+  color: var(--text-on-gold);
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+.btn-stanco-gold:hover {
+  background-color: var(--stanco-gold-hover);
+}
+
+.btn-stanco-navy {
+  background-color: var(--stanco-navy);
+  color: #ffffff;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+.btn-stanco-navy:hover {
+  background-color: var(--stanco-navy-hover);
+}
+
+[data-theme="dark"] .btn-stanco-navy {
+  background-color: var(--stanco-gold);
+  color: #0a1929;
+}
+
+[data-theme="dark"] .btn-stanco-navy:hover {
+  background-color: var(--stanco-gold-hover);
+}
+
+/* Compact Enterprise Inputs (38px height) */
+.stanco-input {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.7rem;
+  min-height: 36px;
+  font-size: 0.8125rem;
+  width: 100%;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stanco-input:focus {
+  outline: none;
+  border-color: var(--stanco-gold);
+  box-shadow: 0 0 0 3px var(--stanco-gold-tint);
+}
+
+/* Accessible Focus Rings */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--stanco-gold);
+  outline-offset: 2px;
+}
+
+/* Semantic Status Badges */
+.badge-active {
+  background-color: var(--status-success-bg);
+  color: var(--status-success);
+}
+
+.badge-on-hold {
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning);
+}
+
+.badge-urgent {
+  background-color: var(--stanco-gold);
+  color: #102840;
+}
+
+.badge-closed {
+  background-color: var(--status-error-bg);
+  color: var(--status-error);
+}
+
+.badge-gold-tint {
+  background-color: var(--stanco-gold-tint);
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 203, 5, 0.35);
+}
+
+[x-cloak] {
+  display: none !important;
+}

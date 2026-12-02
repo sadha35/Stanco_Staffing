@@ -1,0 +1,21 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+db.sqlite3
+*.log
+
+# Environment & secrets
+.env
+
+# Media & static build
+protected_media/
+staticfiles/
+
+# Test & IDE
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/

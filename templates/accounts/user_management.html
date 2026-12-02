@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Users & Manager Assignment | STANCO Solutions{% endblock %}
+{% block page_heading %}Users & Manager Assignment{% endblock %}
+
+{% block content %}
+<div class="space-y-5" x-data="{ userDrawer: false, roleCode: 'RECRUITER' }">
+
+  <!-- Header & Summary -->
+  <div class="rounded-xl stanco-surface border stanco-border overflow-hidden">
+    <div class="stanco-navy-bg px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-white">
+      <div>
+        <div class="text-[10px] font-semibold uppercase tracking-widest text-[#FFCB05]">SUPER ADMIN &middot; USER ACCESS</div>
+        <h2 class="text-base font-bold mt-0.5">Add New Login &amp; Assign Reporting Managers</h2>
+      </div>
+      <button type="button" @click="userDrawer = true" class="px-3.5 py-2 rounded-lg btn-stanco-gold text-xs">
+        + Add New Login
+      </button>
+    </div>
+
+    <div class="p-4 grid grid-cols-3 gap-3">
+      <div class="p-3 rounded-lg stanco-elevated border stanco-border">
+        <div class="text-[11px] stanco-text-secondary">Total Logins</div>
+        <div class="mt-0.5 text-xl font-bold font-mono-num stanco-text-primary">{{ total_users }}</div>
+      </div>
+      <div class="p-3 rounded-lg stanco-elevated border stanco-border">
+        <div class="text-[11px] stanco-text-secondary">Managers</div>
+        <div class="mt-0.5 text-xl font-bold font-mono-num text-[#0284C7]">{{ managers|length }}</div>
+      </div>
+      <div class="p-3 rounded-lg badge-gold-tint">
+        <div class="text-[11px] stanco-text-secondary">Reporting Employees</div>
+        <div class="mt-0.5 text-xl font-bold font-mono-num stanco-text-primary">{{ employees|length }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assign Reporting Manager to Employees Table -->
+  <div class="rounded-xl stanco-surface border stanco-border overflow-hidden">
+    <div class="px-5 py-3 border-b stanco-border flex items-center justify-between">
+      <div>
+        <h3 class="text-sm font-semibold stanco-text-primary">Assign Manager to Reporting Employees</h3>
+        <p class="text-xs stanco-text-secondary">Select which Manager each employee reports to. Changes take effect immediately for Client Master, Active Jobs, and Daily Reports.</p>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-[13px]">
+        <thead class="stanco-navy-bg text-white text-[11px] uppercase tracking-wider">
+          <tr>
+            <th class="px-4 py-2.5 text-left font-semibold text-[#FFCB05]">Employee</th>
+            <th class="px-3 py-2.5 text-left font-semibold">Email</th>
+            <th class="px-3 py-2.5 text-left font-semibold">Code</th>
+            <th class="px-3 py-2.5 text-left font-semibold">Reporting Manager &amp; Team Assignment</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y stanco-border">
+          {% for emp in employees %}
+          <tr class="hover:bg-[#FFCB05]/10 transition">
+            <td class="px-4 py-2.5 font-semibold stanco-text-primary">{{ emp.user.full_name }}</td>
+            <td class="px-3 py-2.5 text-xs stanco-text-secondary">{{ emp.user.email }}</td>
+            <td class="px-3 py-2.5 font-mono-num text-xs stanco-text-secondary">{{ emp.employee_code }}</td>
+            <td class="px-3 py-2.5">
+              <form method="post" action="{% url 'accounts:assign_employee_manager' emp.id %}" class="flex flex-wrap items-center gap-2">
+                {% csrf_token %}
+                <select name="manager_id" class="stanco-input !w-48 !py-1 !text-xs">
+                  {% for m in managers %}
+                  <option value="{{ m.id }}" {% if emp.manager_id == m.id %}selected{% endif %}>{{ m.user.full_name }}</option>
+                  {% endfor %}
+                </select>
+                <select name="team_id" class="stanco-input !w-52 !py-1 !text-xs">
+                  <option value="">No Team</option>
+                  {% for t in teams %}
+                  <option value="{{ t.id }}" {% if emp.team_id == t.id %}selected{% endif %}>{{ t.name }} ({{ t.get_category_display }})</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="px-3 py-1.5 rounded-lg btn-stanco-gold text-xs">Save</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="4" class="px-5 py-6 text-center stanco-text-secondary">No reporting employees created yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Managers Directory -->
+  <div class="rounded-xl stanco-surface border stanco-border overflow-hidden">
+    <div class="px-5 py-3 border-b stanco-border">
+      <h3 class="text-sm font-semibold stanco-text-primary">Managers Directory</h3>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-xs">
+        <thead class="stanco-elevated stanco-text-secondary uppercase text-[10px] tracking-wider">
+          <tr>
+            <th class="px-4 py-2.5 text-left font-semibold">Manager Name</th>
+            <th class="px-3 py-2.5 text-left font-semibold">Email</th>
+            <th class="px-3 py-2.5 text-left font-semibold">Code</th>
+            <th class="px-3 py-2.5 text-left font-semibold">Department</th>
+            <th class="px-4 py-2.5 text-right font-semibold">Reporting Employees</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y stanco-border">
+          {% for m in managers %}
+          <tr>
+            <td class="px-4 py-2.5 font-semibold stanco-text-primary">{{ m.user.full_name }}</td>
+            <td class="px-3 py-2.5 stanco-text-secondary">{{ m.user.email }}</td>
+            <td class="px-3 py-2.5 font-mono-num stanco-text-secondary">{{ m.employee_code }}</td>
+            <td class="px-3 py-2.5 stanco-text-secondary">{{ m.department }}</td>
+            <td class="px-4 py-2.5 text-right font-mono-num font-bold stanco-text-primary">{{ m.team_members.count }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Add New Login Drawer -->
+  <div x-show="userDrawer" x-cloak class="fixed inset-0 z-50 flex justify-end bg-black/55">
+    <div @click.outside="userDrawer = false" class="w-full max-w-md stanco-surface border-l stanco-border h-full flex flex-col shadow-2xl">
+      <div class="stanco-navy-bg px-5 py-3.5 flex items-center justify-between text-white">
+        <h3 class="text-sm font-semibold">Create New User Login</h3>
+        <button @click="userDrawer = false" class="text-slate-300 hover:text-white text-lg">&times;</button>
+      </div>
+      <form method="post" action="{% url 'accounts:user_create' %}" class="flex-1 overflow-y-auto p-5 space-y-3.5">
+        {% csrf_token %}
+        <div>
+          <label class="block text-xs font-semibold stanco-text-secondary mb-1">Full Name *</label>
+          <input type="text" name="full_name" required placeholder="e.g. Suresh Kumar" class="stanco-input" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold stanco-text-secondary mb-1">Email Address *</label>
+          <input type="email" name="email" required placeholder="suresh@stancosolutions.com" class="stanco-input" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold stanco-text-secondary mb-1">Password *</label>
+            <input type="password" name="password" required placeholder="Min 8 characters" class="stanco-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold stanco-text-secondary mb-1">Phone</label>
+            <input type="text" name="phone" placeholder="9840000000" class="stanco-input font-mono-num" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold stanco-text-secondary mb-1">Role *</label>
+            <select name="role_code" x-model="roleCode" required class="stanco-input">
+              <option value="RECRUITER">Team Member / Recruiter</option>
+              <option value="MANAGER">Manager</option>
+              <option value="SUPER_ADMIN">Super Admin</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold stanco-text-secondary mb-1">Employee Code</label>
+            <input type="text" name="employee_code" placeholder="Auto if blank" class="stanco-input font-mono-num" />
+          </div>
+        </div>
+
+        <div x-show="roleCode === 'MANAGER'" x-cloak>
+          <label class="block text-xs font-semibold stanco-text-secondary mb-1">Department</label>
+          <input type="text" name="department" value="General Staffing" class="stanco-input" />
+        </div>
+
+        <div x-show="roleCode === 'RECRUITER'" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold stanco-text-secondary mb-1">Assign Reporting Manager *</label>
+            <select name="manager_id" class="stanco-input">
+              {% for m in managers %}
+              <option value="{{ m.id }}">{{ m.user.full_name }} ({{ m.employee_code }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold stanco-text-secondary mb-1">Assign Team</label>
+            <select name="team_id" class="stanco-input">
+              {% for t in teams %}
+              <option value="{{ t.id }}">{{ t.name }} ({{ t.get_category_display }})</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t stanco-border flex justify-end gap-2">
+          <button type="button" @click="userDrawer = false" class="px-3.5 py-2 rounded-lg stanco-elevated border stanco-border text-xs font-medium">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg btn-stanco-gold text-xs">Create Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

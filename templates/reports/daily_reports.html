@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Daily Reports | Stanco Solutions{% endblock %}
+{% block page_heading %}Daily Reports & Verification{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header Banner -->
+  <div class="rounded-2xl stanco-surface border stanco-border shadow-sm overflow-hidden">
+    <div class="stanco-navy-bg px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-white">
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-widest text-[#FFCB05]">STANCO SOLUTIONS &middot; DAILY REPORTS</div>
+        <h2 class="text-lg font-extrabold mt-0.5">Daily Report Verification &amp; Performance Visuals</h2>
+      </div>
+      <span class="px-3 py-1 rounded-full bg-[#FFCB05] text-[#102840] text-xs font-bold">
+        {{ summary.pending }} Pending Verification
+      </span>
+    </div>
+
+    <!-- KPI Summary Row -->
+    <div class="p-5 grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="p-4 rounded-xl badge-gold-tint">
+        <div class="text-xs font-semibold stanco-text-secondary">Pending Verification</div>
+        <div class="mt-1 text-2xl font-extrabold font-mono-num stanco-text-primary">{{ summary.pending }}</div>
+      </div>
+      <div class="p-4 rounded-xl stanco-elevated border stanco-border">
+        <div class="text-xs font-semibold stanco-text-secondary">Approved &amp; Locked</div>
+        <div class="mt-1 text-2xl font-extrabold font-mono-num text-[#16A34A]">{{ summary.approved }}</div>
+      </div>
+      <div class="p-4 rounded-xl stanco-elevated border stanco-border">
+        <div class="text-xs font-semibold stanco-text-secondary">Returned for Correction</div>
+        <div class="mt-1 text-2xl font-extrabold font-mono-num text-[#DC2626]">{{ summary.returned }}</div>
+      </div>
+      <div class="p-4 rounded-xl stanco-elevated border stanco-border">
+        <div class="text-xs font-semibold stanco-text-secondary">Total CVs Reported</div>
+        <div class="mt-1 text-2xl font-extrabold font-mono-num stanco-text-primary">{{ summary.total_cvs }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visuals Row (Charts) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-8 rounded-2xl stanco-surface border stanco-border p-5 shadow-xs">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-sm font-bold stanco-text-primary">Recruiter Daily Sourcing vs. Target</h3>
+        <span class="text-xs stanco-text-secondary">CVs Sourced, Target &amp; Interviews</span>
+      </div>
+      <div class="h-64">
+        <canvas id="dailyReportsBarChart"></canvas>
+      </div>
+    </div>
+
+    <div class="lg:col-span-4 rounded-2xl stanco-surface border stanco-border p-5 shadow-xs">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-sm font-bold stanco-text-primary">Verification Status Mix</h3>
+        <span class="text-xs stanco-text-secondary">All Reports</span>
+      </div>
+      <div class="h-64 flex items-center justify-center">
+        <canvas id="reportStatusDoughnut"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Verification Action Queue -->
+  <div class="rounded-2xl stanco-surface border stanco-border shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b stanco-border flex items-center justify-between">
+      <div>
+        <h3 class="text-sm font-bold stanco-text-primary">Pending Daily Report Verification Queue</h3>
+        <p class="text-xs stanco-text-secondary">Review recruiter numbers, approve to lock, or return with mandatory remarks.</p>
+      </div>
+      <span class="px-2.5 py-1 rounded-full badge-on-hold text-xs font-bold">{{ pending_reports|length }} Pending</span>
+    </div>
+
+    <div class="divide-y stanco-border">
+      {% for rep in pending_reports %}
+      <div class="p-5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="font-bold stanco-text-primary text-sm">{{ rep.recruiter.user.full_name }}</span>
+            <span class="text-xs font-mono-num stanco-text-secondary">{{ rep.report_date|date:"d M Y" }}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold badge-on-hold">Pending Verification</span>
+          </div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs stanco-text-secondary">
+            <span><strong class="stanco-text-primary">CVs:</strong> <span class="font-mono-num">{{ rep.total_sourced }}</span> (Direct: {{ rep.direct_sourced }}, Vendor: {{ rep.vendor_sourced }})</span>
+            <span><strong class="stanco-text-primary">Interviews:</strong> <span class="font-mono-num">{{ rep.interviews_scheduled }}</span></span>
+            <span><strong class="stanco-text-primary">Selected:</strong> <span class="font-mono-num">{{ rep.selected }}</span></span>
+            <span><strong class="stanco-text-primary">Joined:</strong> <span class="font-mono-num">{{ rep.joined }}</span></span>
+            <span><strong class="stanco-text-primary">Ach.:</strong> <span class="font-mono-num">{{ rep.achievement_pct }}%</span></span>
+          </div>
+          {% if rep.remarks %}
+          <p class="text-xs stanco-text-secondary italic">"{{ rep.remarks }}"</p>
+          {% endif %}
+        </div>
+
+        <form method="post" action="{% url 'reports:verify_report' rep.id %}" class="flex flex-wrap items-center gap-2">
+          {% csrf_token %}
+          <input type="text" name="manager_remarks" placeholder="Verification / correction remarks..."
+                 class="stanco-input !w-64 !py-1.5 !text-xs" />
+          <button type="submit" name="action" value="approve"
+                  class="px-3.5 py-1.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold transition">
+            Approve &amp; Lock
+          </button>
+          <button type="submit" name="action" value="return"
+                  class="px-3.5 py-1.5 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-bold transition">
+            Return
+          </button>
+        </form>
+      </div>
+      {% empty %}
+      <div class="px-6 py-8 text-center text-sm stanco-text-secondary">
+        All daily reports have been verified.
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Complete Daily Reports Table -->
+  <div class="rounded-2xl stanco-surface border stanco-border shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b stanco-border flex flex-wrap items-center justify-between gap-3">
+      <h3 class="text-sm font-bold stanco-text-primary">All Daily Reports History</h3>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <a href="{% url 'reports:daily_reports' %}" class="px-3 py-1.5 rounded-lg font-semibold {% if not status_filter %}btn-stanco-gold{% else %}stanco-elevated border stanco-border{% endif %}">All</a>
+        <a href="?status=PENDING" class="px-3 py-1.5 rounded-lg font-semibold {% if status_filter == 'PENDING' %}btn-stanco-gold{% else %}stanco-elevated border stanco-border{% endif %}">Pending</a>
+        <a href="?status=APPROVED" class="px-3 py-1.5 rounded-lg font-semibold {% if status_filter == 'APPROVED' %}btn-stanco-gold{% else %}stanco-elevated border stanco-border{% endif %}">Approved</a>
+        <a href="?status=RETURNED" class="px-3 py-1.5 rounded-lg font-semibold {% if status_filter == 'RETURNED' %}btn-stanco-gold{% else %}stanco-elevated border stanco-border{% endif %}">Returned</a>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="stanco-navy-bg text-white text-xs uppercase tracking-wider">
+          <tr>
+            <th class="px-5 py-3 text-left font-bold">Recruiter</th>
+            <th class="px-4 py-3 text-left font-bold">Date</th>
+            <th class="px-4 py-3 text-right font-bold">CVs Sourced</th>
+            <th class="px-4 py-3 text-right font-bold">Interviews</th>
+            <th class="px-4 py-3 text-right font-bold">Selected</th>
+            <th class="px-4 py-3 text-right font-bold">Joined</th>
+            <th class="px-4 py-3 text-right font-bold">Ach. %</th>
+            <th class="px-4 py-3 text-left font-bold">Status</th>
+            <th class="px-5 py-3 text-left font-bold">Manager Remarks</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y stanco-border">
+          {% for r in all_reports %}
+          <tr class="hover:bg-[#FFCB05]/10 transition">
+            <td class="px-5 py-3 font-bold stanco-text-primary">{{ r.recruiter.user.full_name }}</td>
+            <td class="px-4 py-3 font-mono-num text-xs stanco-text-secondary">{{ r.report_date|date:"d M Y" }}</td>
+            <td class="px-4 py-3 text-right font-mono-num font-bold stanco-text-primary">{{ r.total_sourced }}</td>
+            <td class="px-4 py-3 text-right font-mono-num stanco-text-primary">{{ r.interviews_scheduled }}</td>
+            <td class="px-4 py-3 text-right font-mono-num stanco-text-primary">{{ r.selected }}</td>
+            <td class="px-4 py-3 text-right font-mono-num font-bold text-[#16A34A]">{{ r.joined }}</td>
+            <td class="px-4 py-3 text-right font-mono-num text-xs font-bold stanco-text-primary">{{ r.achievement_pct }}%</td>
+            <td class="px-4 py-3">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold
+                {% if r.status == 'APPROVED' %}badge-active
+                {% elif r.status == 'PENDING' %}badge-on-hold
+                {% elif r.status == 'RETURNED' %}badge-closed
+                {% else %}stanco-elevated{% endif %}">
+                {{ r.get_status_display }}
+              </span>
+            </td>
+            <td class="px-5 py-3 text-xs stanco-text-secondary">{{ r.manager_remarks|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" class="px-6 py-8 text-center text-sm stanco-text-secondary">No reports found for this filter.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const reportChartData = {{ chart_payload_json|safe }};
+  let reportsBarChart, reportsDoughnutChart;
+
+  function renderReportCharts() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const textColor = isDark ? '#E2E8F0' : '#334155';
+    const gridColor = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.08)';
+
+    if (reportsBarChart) reportsBarChart.destroy();
+    if (reportsDoughnutChart) reportsDoughnutChart.destroy();
+
+    reportsBarChart = new Chart(document.getElementById('dailyReportsBarChart'), {
+      type: 'bar',
+      data: {
+        labels: reportChartData.recruiter_names,
+        datasets: [
+          { label: 'CVs Sourced', data: reportChartData.sourced_values, backgroundColor: isDark ? '#FFCB05' : '#102840', borderRadius: 5 },
+          { label: 'Daily Target', data: reportChartData.target_values, backgroundColor: '#64748B', borderRadius: 5 },
+          { label: 'Interviews', data: reportChartData.interviews_values, backgroundColor: '#0284C7', borderRadius: 5 },
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { color: textColor } } },
+        scales: {
+          x: { ticks: { color: textColor }, grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0, color: textColor }, grid: { color: gridColor } }
+        }
+      }
+    });
+
+    reportsDoughnutChart = new Chart(document.getElementById('reportStatusDoughnut'), {
+      type: 'doughnut',
+      data: {
+        labels: reportChartData.status_labels,
+        datasets: [{
+          data: reportChartData.status_values,
+          backgroundColor: ['#FFCB05', '#16A34A', '#DC2626'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { color: textColor } } }
+      }
+    });
+  }
+
+  renderReportCharts();
+  window.addEventListener('stanco-theme-changed', renderReportCharts);
+</script>
+{% endblock %}
