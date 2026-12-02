@@ -18,10 +18,10 @@ def test_landing_page_and_email_only_login(client):
     resp = client.get(reverse("dashboards:landing"))
     assert resp.status_code == 200
     html = resp.content.decode()
-    assert "Enterprise Staffing," in html
-    assert "Stanco Solutions." in html
-    assert "Manager Portal" in html
-    assert "Employee View" in html
+    assert "Accelerate Growth." in html
+    assert "Deployed Faster." in html
+    assert "Launch Manager Portal" in html
+    assert "Employee Dashboard" in html
     assert "demo-switch" not in html
     assert resp.context["live_kpis"]["active_clients"] == 9
 

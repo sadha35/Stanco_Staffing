@@ -278,3 +278,47 @@ button:focus-visible {
     animation: none !important;
   }
 }
+
+
+/* Diagonal Energetic Hero Accents */
+@keyframes stancoChevronPulse {
+  0%, 100% { opacity: 0.25; transform: translateX(0); }
+  50% { opacity: 0.95; transform: translateX(4px); }
+}
+
+@keyframes stancoRibbonShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-chevron {
+  animation: stancoChevronPulse 2.2s ease-in-out infinite;
+}
+
+.stanco-diagonal-clip {
+  clip-path: polygon(16% 0, 100% 0, 100% 100%, 0% 100%);
+}
+
+.stanco-gold-ribbon {
+  background: linear-gradient(135deg, #ffcb05 0%, #f59e0b 50%, #ffcb05 100%);
+  background-size: 200% 200%;
+  animation: stancoRibbonShimmer 8s ease infinite;
+}
+
+.glass-metric-card {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+[data-theme="dark"] .glass-metric-card {
+  background: rgba(16, 40, 64, 0.86);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-chevron,
+  .stanco-gold-ribbon {
+    animation: none !important;
+  }
+}
