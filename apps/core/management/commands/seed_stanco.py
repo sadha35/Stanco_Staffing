@@ -65,7 +65,13 @@ class Command(BaseCommand):
             name="Stanco Enterprise Staffing",
             defaults={"manager": manager_b, "category": Team.Category.GENERAL_STAFFING},
         )
-        # Ensure all teams use mandatory General Staffing category
+        # Clean up legacy vertical teams and ensure mandatory General Staffing category
+        for legacy_name in ("Stanco IT Hiring", "Stanco Non-IT Operations", "Stanco PEM Non-IT"):
+            legacy = Team.objects.filter(name=legacy_name).first()
+            if legacy:
+                fallback = team_b if legacy.manager_id == manager_b.id else team_a
+                TeamMember.objects.filter(team=legacy).update(team=fallback)
+                legacy.delete()
         Team.objects.exclude(category=Team.Category.GENERAL_STAFFING).update(
             category=Team.Category.GENERAL_STAFFING
         )

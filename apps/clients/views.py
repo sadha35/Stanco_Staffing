@@ -32,12 +32,14 @@ def _resolve_client_scope(user):
 def client_master_list(request):
     manager, can_edit, reporting_employees = _resolve_client_scope(request.user)
 
-    if manager is None:
-        qs = Client.objects.none()
-    elif request.user.is_super_admin and request.GET.get("all_managers") == "1":
-        qs = Client.objects.select_related("manager__user").all()
+    if request.user.is_super_admin:
+        base_qs = Client.objects.select_related("manager__user").all()
+    elif manager is not None:
+        base_qs = Client.objects.select_related("manager__user").filter(manager=manager)
     else:
-        qs = Client.objects.select_related("manager__user").filter(manager=manager)
+        base_qs = Client.objects.none()
+
+    qs = base_qs
 
     # Search & filters
     q = (request.GET.get("q") or "").strip()
@@ -79,8 +81,7 @@ def client_master_list(request):
 
     clients = list(qs.order_by(order_field))
 
-    # Portfolio summary metrics (across scoped manager's clients)
-    base_qs = Client.objects.filter(manager=manager) if manager else Client.objects.none()
+    # Portfolio summary metrics (across scoped clients)
     agg = base_qs.aggregate(
         total_active_headcount=Sum("active_count"),
         total_open_requirements=Sum("current_requirement"),
@@ -194,16 +195,23 @@ def client_delete(request, client_id):
 @login_required
 def active_job_requirements(request):
     manager, can_edit, reporting_employees = _resolve_client_scope(request.user)
-    if manager is None:
-        qs = JobRequirement.objects.none()
-        manager_clients = []
-    else:
+    if request.user.is_super_admin:
+        qs = (
+            JobRequirement.objects.select_related("client", "assigned_manager__user")
+            .all()
+            .annotate(candidate_count=Count("candidates"))
+        )
+        manager_clients = list(Client.objects.all().order_by("name"))
+    elif manager is not None:
         qs = (
             JobRequirement.objects.select_related("client", "assigned_manager__user")
             .filter(assigned_manager=manager)
             .annotate(candidate_count=Count("candidates"))
         )
         manager_clients = list(Client.objects.filter(manager=manager).order_by("name"))
+    else:
+        qs = JobRequirement.objects.none()
+        manager_clients = []
 
     q = (request.GET.get("q") or "").strip()
     status_filter = (request.GET.get("status") or "").strip()
