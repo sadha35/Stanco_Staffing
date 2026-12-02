@@ -197,3 +197,84 @@ button:focus-visible {
 [x-cloak] {
   display: none !important;
 }
+
+
+/* ==========================================================================
+   Landing Page — Energetic Workforce Motion & Background Animations
+   ========================================================================== */
+
+@keyframes stancoFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes stancoFloatDelayed {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(7px); }
+}
+
+@keyframes stancoWorkerGlide {
+  0% { transform: translateX(-12%); opacity: 0.12; }
+  20% { opacity: 0.28; }
+  80% { opacity: 0.28; }
+  100% { transform: translateX(112%); opacity: 0.12; }
+}
+
+@keyframes stancoWorkerGlideReverse {
+  0% { transform: translateX(112%); opacity: 0.1; }
+  20% { opacity: 0.24; }
+  80% { opacity: 0.24; }
+  100% { transform: translateX(-12%); opacity: 0.1; }
+}
+
+@keyframes stancoDashFlow {
+  to { stroke-dashoffset: -36; }
+}
+
+@keyframes stancoGlowPulse {
+  0%, 100% { transform: scale(1); opacity: 0.35; }
+  50% { transform: scale(1.12); opacity: 0.55; }
+}
+
+.animate-float {
+  animation: stancoFloat 5.5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: stancoFloatDelayed 6.5s ease-in-out infinite;
+}
+
+.animate-worker-glide {
+  animation: stancoWorkerGlide 24s linear infinite;
+}
+
+.animate-worker-glide-reverse {
+  animation: stancoWorkerGlideReverse 28s linear infinite;
+}
+
+.animate-dash-flow {
+  stroke-dasharray: 6 6;
+  animation: stancoDashFlow 1.8s linear infinite;
+}
+
+.animate-glow-pulse {
+  animation: stancoGlowPulse 7s ease-in-out infinite;
+}
+
+.landing-grid-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-float-delayed,
+  .animate-worker-glide,
+  .animate-worker-glide-reverse,
+  .animate-dash-flow,
+  .animate-glow-pulse {
+    animation: none !important;
+  }
+}
