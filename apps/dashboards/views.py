@@ -40,6 +40,8 @@ def home_redirect(request):
     user = request.user
     if user.is_super_admin:
         return redirect("dashboards:admin_overview")
+    if user.is_business_head:
+        return redirect("dashboards:business_head")
     if user.is_manager:
         return redirect("reports:daily_reports")
     return redirect("reports:recruiter_daily")

@@ -53,6 +53,23 @@
           <span x-show="sidebarOpen" class="truncate">Users &amp; Manager Assignment</span>
         </a>
 
+        {% elif request.user.is_business_head %}
+        <a href="{% url 'dashboards:business_head' %}"
+           class="flex items-center gap-3 px-3 py-2 rounded-lg transition {% if request.resolver_match.url_name == 'business_head' %}bg-[#FFCB05] text-[#102840] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6" />
+          </svg>
+          <span x-show="sidebarOpen" class="truncate">Business Head Dashboard</span>
+        </a>
+
+        <a href="{% url 'reports:daily_reports' %}"
+           class="flex items-center gap-3 px-3 py-2 rounded-lg transition {% if request.resolver_match.url_name == 'daily_reports' %}bg-[#FFCB05] text-[#102840] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span x-show="sidebarOpen" class="truncate">Daily Reports</span>
+        </a>
+
         {% elif request.user.is_manager %}
         <!-- MANAGER SIDEBAR -->
         <a href="{% url 'reports:daily_reports' %}"
@@ -148,6 +165,9 @@
           {% if request.user.is_super_admin %}
           <a href="{% url 'dashboards:admin_overview' %}" class="block px-3 py-2.5 rounded-lg {% if request.resolver_match.url_name == 'admin_overview' %}bg-[#FFCB05] text-[#102840] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">Overall Selections &amp; Teams</a>
           <a href="{% url 'accounts:user_management' %}" class="block px-3 py-2.5 rounded-lg {% if request.resolver_match.url_name == 'user_management' %}bg-[#FFCB05] text-[#102840] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">Users &amp; Manager Assignment</a>
+          {% elif request.user.is_business_head %}
+          <a href="{% url 'dashboards:business_head' %}" class="block px-3 py-2.5 rounded-lg {% if request.resolver_match.url_name == 'business_head' %}bg-[#FFCB05] text-[#102840] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">Business Head Dashboard</a>
+          <a href="{% url 'reports:daily_reports' %}" class="block px-3 py-2.5 rounded-lg {% if request.resolver_match.url_name == 'daily_reports' %}bg-[#FFCB05] text-[#102840] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">Daily Reports</a>
           {% elif request.user.is_manager %}
           <a href="{% url 'reports:daily_reports' %}" class="block px-3 py-2.5 rounded-lg {% if request.resolver_match.url_name == 'daily_reports' %}bg-[#FFCB05] text-[#102840] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">Daily Reports</a>
           <a href="{% url 'dashboards:manager' %}" class="block px-3 py-2.5 rounded-lg {% if request.resolver_match.url_name == 'manager' %}bg-[#FFCB05] text-[#102840] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">Weekly Hiring Review</a>

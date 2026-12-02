@@ -7,6 +7,7 @@ from apps.core.models import TimeStampedModel
 class Role(TimeStampedModel):
     class Code(models.TextChoices):
         SUPER_ADMIN = "SUPER_ADMIN", "Super Admin"
+        BUSINESS_HEAD = "BUSINESS_HEAD", "Stanco Business Head"
         MANAGER = "MANAGER", "Manager"
         RECRUITER = "RECRUITER", "Team Member / Recruiter"
 
@@ -76,6 +77,10 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
     @property
     def is_super_admin(self):
         return self.is_superuser or self.role_code == Role.Code.SUPER_ADMIN
+
+    @property
+    def is_business_head(self):
+        return self.role_code == Role.Code.BUSINESS_HEAD
 
     @property
     def is_manager(self):

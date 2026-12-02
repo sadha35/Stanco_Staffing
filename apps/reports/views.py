@@ -10,14 +10,18 @@ from apps.core.models import AuditLog, Notification
 from apps.reports.models import DailyReport, ReportApproval
 
 
-@role_required(Role.Code.MANAGER, Role.Code.SUPER_ADMIN)
+@role_required(Role.Code.MANAGER, Role.Code.BUSINESS_HEAD, Role.Code.SUPER_ADMIN)
 def daily_reports_dashboard(request):
-    manager = getattr(request.user, "manager_profile", None) or Manager.objects.select_related("user").first()
-    if manager is None:
-        return render(request, "dashboards/manager_empty.html")
+    if request.user.is_business_head or request.user.is_super_admin:
+        manager = None
+        base_qs = DailyReport.objects.select_related("recruiter__user", "manager__user").all()
+    else:
+        manager = getattr(request.user, "manager_profile", None)
+        if manager is None:
+            return render(request, "dashboards/manager_empty.html")
+        base_qs = DailyReport.objects.select_related("recruiter__user").filter(manager=manager)
 
     status_filter = (request.GET.get("status") or "").strip()
-    base_qs = DailyReport.objects.select_related("recruiter__user").filter(manager=manager)
 
     pending_reports = list(base_qs.filter(status=DailyReport.Status.PENDING))
     approved_count = base_qs.filter(status=DailyReport.Status.APPROVED).count()

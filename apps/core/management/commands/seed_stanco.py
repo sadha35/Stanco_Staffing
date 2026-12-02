@@ -20,6 +20,7 @@ class Command(BaseCommand):
 
         # 1. Roles
         role_admin, _ = Role.objects.get_or_create(code=Role.Code.SUPER_ADMIN, defaults={"name": "Super Admin"})
+        role_bh, _ = Role.objects.get_or_create(code=Role.Code.BUSINESS_HEAD, defaults={"name": "Stanco Business Head"})
         role_manager, _ = Role.objects.get_or_create(code=Role.Code.MANAGER, defaults={"name": "Manager"})
         role_recruiter, _ = Role.objects.get_or_create(code=Role.Code.RECRUITER, defaults={"name": "Team Member / Recruiter"})
 

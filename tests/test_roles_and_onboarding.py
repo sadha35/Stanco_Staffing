@@ -189,3 +189,85 @@ def test_employee_daily_report_appears_in_manager_notification_and_pending_verif
         is_read=False,
         title__icontains="Ram",
     ).exists()
+
+
+@pytest.mark.django_db
+def test_business_head_login_dashboard_and_overall_user_edit_delete(client):
+    from apps.accounts.models import User
+
+    call_command("seed_stanco")
+    _login(client, "admin@stancosolutions.com")
+
+    # 1. Super Admin creates a Stanco Business Head login
+    create_bh = client.post(
+        reverse("accounts:user_create"),
+        {
+            "full_name": "Vikram Head",
+            "email": "vikram.head@stancosolutions.com",
+            "password": "HeadPass@123",
+            "role_code": "BUSINESS_HEAD",
+            "department": "General Staffing",
+        },
+    )
+    assert create_bh.status_code == 302
+    bh_user = User.objects.get(email="vikram.head@stancosolutions.com")
+    assert bh_user.is_business_head is True
+    assert bh_user.is_super_admin is False
+
+    # 2. Super Admin can edit a user login from Overall Login List
+    upd = client.post(
+        reverse("accounts:user_update", args=[bh_user.id]),
+        {
+            "full_name": "Vikram Business Head",
+            "email": "vikram.head@stancosolutions.com",
+            "phone": "9840111222",
+            "role_code": "BUSINESS_HEAD",
+            "is_active": "1",
+        },
+    )
+    assert upd.status_code == 302
+    bh_user.refresh_from_db()
+    assert bh_user.full_name == "Vikram Business Head"
+
+    # 3. Business Head logs in -> lands on Business Head Dashboard (NOT Super Admin)
+    client.post(reverse("accounts:logout"))
+    login_resp = client.post(
+        reverse("accounts:login"),
+        {"username": "vikram.head@stancosolutions.com", "password": "HeadPass@123"},
+    )
+    assert login_resp.status_code == 302
+    assert login_resp.url == reverse("dashboards:business_head")
+
+    bh_page = client.get(reverse("dashboards:business_head") + "?preset=monthly&view=employee")
+    assert bh_page.status_code == 200
+    html = bh_page.content.decode()
+    for expected in [
+        "Joining Count",
+        "Interview Scheduled",
+        "Total CV Count",
+        "Overall View",
+        "Employee-Wise View",
+        "Daily",
+        "Weekly",
+        "Monthly",
+        "All Time",
+    ]:
+        assert expected in html
+    for forbidden in [
+        "Client Master",
+        "Vendor Onboarding",
+        "Active Job Requirements",
+        "New Client Master",
+        "Users &amp; Manager Assignment",
+    ]:
+        assert forbidden not in html
+
+    # Business Head cannot access Super Admin Users page
+    assert client.get(reverse("accounts:user_management")).status_code == 302
+
+    # 4. Super Admin can delete the Business Head login
+    client.post(reverse("accounts:logout"))
+    _login(client, "admin@stancosolutions.com")
+    del_resp = client.post(reverse("accounts:user_delete", args=[bh_user.id]))
+    assert del_resp.status_code == 302
+    assert not User.objects.filter(pk=bh_user.id).exists()

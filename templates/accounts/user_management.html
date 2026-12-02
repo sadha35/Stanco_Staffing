@@ -4,14 +4,34 @@
 {% block page_heading %}Users & Manager Assignment{% endblock %}
 
 {% block content %}
-<div class="space-y-5" x-data="{ userDrawer: false, roleCode: 'RECRUITER' }">
+<div class="space-y-5"
+     x-data="{
+       userDrawer: false,
+       roleCode: 'RECRUITER',
+       editDrawer: false,
+       editAction: '',
+       editData: { full_name: '', email: '', phone: '', role_code: 'RECRUITER', is_active: '1' },
+       deleteModal: false,
+       deleteAction: '',
+       deleteName: '',
+       openEdit(data, url) {
+         this.editData = { ...data };
+         this.editAction = url;
+         this.editDrawer = true;
+       },
+       openDelete(name, url) {
+         this.deleteName = name;
+         this.deleteAction = url;
+         this.deleteModal = true;
+       }
+     }">
 
   <!-- Header & Summary -->
   <div class="rounded-xl stanco-surface border stanco-border overflow-hidden">
     <div class="stanco-navy-bg px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-white">
       <div>
         <div class="text-[10px] font-semibold uppercase tracking-widest text-[#FFCB05]">SUPER ADMIN &middot; USER ACCESS</div>
-        <h2 class="text-base font-bold mt-0.5">Add New Login &amp; Assign Reporting Managers</h2>
+        <h2 class="text-base font-bold mt-0.5">Overall Login List &amp; Manager Assignment</h2>
       </div>
       <button type="button" @click="userDrawer = true" class="px-3.5 py-2 rounded-lg btn-stanco-gold text-xs">
         + Add New Login
@@ -34,13 +54,80 @@
     </div>
   </div>
 
-  <!-- Assign Reporting Manager to Employees Table -->
+  <!-- Overall Login List Table (with Edit & Delete) -->
   <div class="rounded-xl stanco-surface border stanco-border overflow-hidden">
     <div class="px-5 py-3 border-b stanco-border flex items-center justify-between">
       <div>
-        <h3 class="text-sm font-semibold stanco-text-primary">Assign Manager to Reporting Employees</h3>
-        <p class="text-xs stanco-text-secondary">Select which Manager each employee reports to. Changes take effect immediately for Client Master, Active Jobs, and Daily Reports.</p>
+        <h3 class="text-sm font-semibold stanco-text-primary">Overall Login List</h3>
+        <p class="text-xs stanco-text-secondary">Manage all registered logins across Employee, Manager, Stanco Business Head, and Super Admin roles.</p>
       </div>
+      <span class="text-xs font-mono-num stanco-text-secondary">{{ all_users|length }} Accounts</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-[13px]">
+        <thead class="stanco-navy-bg text-white text-[11px] uppercase tracking-wider">
+          <tr>
+            <th class="px-4 py-2.5 text-left font-semibold text-[#FFCB05]">Full Name</th>
+            <th class="px-3 py-2.5 text-left font-semibold">Email</th>
+            <th class="px-3 py-2.5 text-left font-semibold">Phone</th>
+            <th class="px-3 py-2.5 text-left font-semibold">Role</th>
+            <th class="px-3 py-2.5 text-left font-semibold">Status</th>
+            <th class="px-4 py-2.5 text-right font-semibold">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y stanco-border">
+          {% for u in all_users %}
+          <tr class="hover:bg-[#FFCB05]/10 transition">
+            <td class="px-4 py-2.5 font-semibold stanco-text-primary">{{ u.full_name }}</td>
+            <td class="px-3 py-2.5 text-xs stanco-text-secondary">{{ u.email }}</td>
+            <td class="px-3 py-2.5 font-mono-num text-xs stanco-text-secondary">{{ u.phone|default:"—" }}</td>
+            <td class="px-3 py-2.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold
+                {% if u.is_business_head %}badge-urgent
+                {% elif u.is_super_admin %}stanco-navy-bg text-[#FFCB05]
+                {% elif u.is_manager %}badge-gold-tint
+                {% else %}stanco-elevated border stanco-border stanco-text-primary{% endif %}">
+                {{ u.role.name|default:"User" }}
+              </span>
+            </td>
+            <td class="px-3 py-2.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold {% if u.is_active %}badge-active{% else %}badge-closed{% endif %}">
+                {% if u.is_active %}Active{% else %}Inactive{% endif %}
+              </span>
+            </td>
+            <td class="px-4 py-2.5 text-right whitespace-nowrap space-x-1.5">
+              <button type="button"
+                      @click="openEdit({
+                        full_name: '{{ u.full_name|escapejs }}',
+                        email: '{{ u.email|escapejs }}',
+                        phone: '{{ u.phone|escapejs }}',
+                        role_code: '{{ u.role_code|escapejs }}',
+                        is_active: '{% if u.is_active %}1{% else %}0{% endif %}'
+                      }, '{% url 'accounts:user_update' u.id %}')"
+                      class="px-2.5 py-1 rounded-md stanco-elevated border stanco-border hover:border-[#FFCB05] text-xs font-medium">
+                Edit
+              </button>
+              {% if u.id != request.user.id %}
+              <button type="button"
+                      @click="openDelete('{{ u.full_name|escapejs }}', '{% url 'accounts:user_delete' u.id %}')"
+                      class="px-2.5 py-1 rounded-md badge-closed text-xs font-medium">
+                Delete
+              </button>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Assign Reporting Manager to Employees Table -->
+  <div class="rounded-xl stanco-surface border stanco-border overflow-hidden">
+    <div class="px-5 py-3 border-b stanco-border">
+      <h3 class="text-sm font-semibold stanco-text-primary">Assign Manager to Reporting Employees</h3>
+      <p class="text-xs stanco-text-secondary">Select which Manager each employee reports to. Changes take effect immediately for Client Master, Active Jobs, and Daily Reports.</p>
     </div>
 
     <div class="overflow-x-auto">
@@ -68,9 +155,8 @@
                   {% endfor %}
                 </select>
                 <select name="team_id" class="stanco-input !w-52 !py-1 !text-xs">
-                  <option value="">No Team</option>
                   {% for t in teams %}
-                  <option value="{{ t.id }}" {% if emp.team_id == t.id %}selected{% endif %}>{{ t.name }} ({{ t.get_category_display }})</option>
+                  <option value="{{ t.id }}" {% if emp.team_id == t.id %}selected{% endif %}>{{ t.name }} (General Staffing)</option>
                   {% endfor %}
                 </select>
                 <button type="submit" class="px-3 py-1.5 rounded-lg btn-stanco-gold text-xs">Save</button>
@@ -80,37 +166,6 @@
           {% empty %}
           <tr>
             <td colspan="4" class="px-5 py-6 text-center stanco-text-secondary">No reporting employees created yet.</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- Managers Directory -->
-  <div class="rounded-xl stanco-surface border stanco-border overflow-hidden">
-    <div class="px-5 py-3 border-b stanco-border">
-      <h3 class="text-sm font-semibold stanco-text-primary">Managers Directory</h3>
-    </div>
-    <div class="overflow-x-auto">
-      <table class="min-w-full text-xs">
-        <thead class="stanco-elevated stanco-text-secondary uppercase text-[10px] tracking-wider">
-          <tr>
-            <th class="px-4 py-2.5 text-left font-semibold">Manager Name</th>
-            <th class="px-3 py-2.5 text-left font-semibold">Email</th>
-            <th class="px-3 py-2.5 text-left font-semibold">Code</th>
-            <th class="px-3 py-2.5 text-left font-semibold">Department</th>
-            <th class="px-4 py-2.5 text-right font-semibold">Reporting Employees</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y stanco-border">
-          {% for m in managers %}
-          <tr>
-            <td class="px-4 py-2.5 font-semibold stanco-text-primary">{{ m.user.full_name }}</td>
-            <td class="px-3 py-2.5 stanco-text-secondary">{{ m.user.email }}</td>
-            <td class="px-3 py-2.5 font-mono-num stanco-text-secondary">{{ m.employee_code }}</td>
-            <td class="px-3 py-2.5 stanco-text-secondary">{{ m.department }}</td>
-            <td class="px-4 py-2.5 text-right font-mono-num font-bold stanco-text-primary">{{ m.team_members.count }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -151,7 +206,7 @@
             <select name="role_code" x-model="roleCode" required class="stanco-input">
               <option value="RECRUITER">Employee</option>
               <option value="MANAGER">Manager</option>
-              <option value="SUPER_ADMIN">Stanco Business Head</option>
+              <option value="BUSINESS_HEAD">Stanco Business Head</option>
             </select>
           </div>
           <div>
@@ -170,7 +225,7 @@
         <div x-show="roleCode === 'RECRUITER'" class="space-y-3">
           <div>
             <label class="block text-xs font-semibold stanco-text-secondary mb-1">Assign Reporting Manager *</label>
-            <select name="manager_id" required class="stanco-input">
+            <select name="manager_id" :required="roleCode === 'RECRUITER'" class="stanco-input">
               {% for m in managers %}
               <option value="{{ m.id }}">{{ m.user.full_name }} ({{ m.employee_code }})</option>
               {% endfor %}
@@ -178,7 +233,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold stanco-text-secondary mb-1">Assign Team (General Staffing) *</label>
-            <select name="team_id" required class="stanco-input">
+            <select name="team_id" :required="roleCode === 'RECRUITER'" class="stanco-input">
               {% for t in teams %}
               <option value="{{ t.id }}">{{ t.name }} (General Staffing)</option>
               {% endfor %}
@@ -190,6 +245,70 @@
           <button type="button" @click="userDrawer = false" class="px-3.5 py-2 rounded-lg stanco-elevated border stanco-border text-xs font-medium">Cancel</button>
           <button type="submit" class="px-4 py-2 rounded-lg btn-stanco-gold text-xs">Create Login</button>
         </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Login Drawer -->
+  <div x-show="editDrawer" x-cloak class="fixed inset-0 z-50 flex justify-end bg-black/55">
+    <div @click.outside="editDrawer = false" class="w-full max-w-md stanco-surface border-l stanco-border h-full flex flex-col shadow-2xl">
+      <div class="stanco-navy-bg px-5 py-3.5 flex items-center justify-between text-white">
+        <h3 class="text-sm font-semibold">Edit User Login</h3>
+        <button @click="editDrawer = false" class="text-slate-300 hover:text-white text-lg">&times;</button>
+      </div>
+      <form method="post" :action="editAction" class="flex-1 overflow-y-auto p-5 space-y-3.5">
+        {% csrf_token %}
+        <div>
+          <label class="block text-xs font-semibold stanco-text-secondary mb-1">Full Name *</label>
+          <input type="text" name="full_name" x-model="editData.full_name" required class="stanco-input" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold stanco-text-secondary mb-1">Email Address *</label>
+          <input type="email" name="email" x-model="editData.email" required class="stanco-input" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold stanco-text-secondary mb-1">Phone</label>
+            <input type="text" name="phone" x-model="editData.phone" class="stanco-input font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold stanco-text-secondary mb-1">Status</label>
+            <select name="is_active" x-model="editData.is_active" class="stanco-input">
+              <option value="1">Active</option>
+              <option value="0">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold stanco-text-secondary mb-1">Role *</label>
+          <select name="role_code" x-model="editData.role_code" required class="stanco-input">
+            <option value="RECRUITER">Employee</option>
+            <option value="MANAGER">Manager</option>
+            <option value="BUSINESS_HEAD">Stanco Business Head</option>
+            <option value="SUPER_ADMIN">Super Admin</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold stanco-text-secondary mb-1">New Password (leave blank to keep current)</label>
+          <input type="password" name="password" placeholder="Optional new password" class="stanco-input" />
+        </div>
+        <div class="pt-3 border-t stanco-border flex justify-end gap-2">
+          <button type="button" @click="editDrawer = false" class="px-3.5 py-2 rounded-lg stanco-elevated border stanco-border text-xs font-medium">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg btn-stanco-gold text-xs">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Login Confirmation Modal -->
+  <div x-show="deleteModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+    <div @click.outside="deleteModal = false" class="stanco-surface border stanco-border rounded-xl shadow-2xl max-w-sm w-full p-5 space-y-4">
+      <h3 class="text-base font-bold stanco-text-primary">Delete User Login?</h3>
+      <p class="text-xs stanco-text-secondary">Are you sure you want to delete <strong x-text="deleteName"></strong>? If linked records exist, the account will be safely deactivated.</p>
+      <form method="post" :action="deleteAction" class="flex justify-end gap-2">
+        {% csrf_token %}
+        <button type="button" @click="deleteModal = false" class="px-3.5 py-2 rounded-lg stanco-elevated border stanco-border text-xs font-medium">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-[#DC2626] text-white text-xs font-semibold">Delete</button>
       </form>
     </div>
   </div>
