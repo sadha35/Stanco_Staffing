@@ -91,13 +91,24 @@ def test_super_admin_sidebar_user_creation_and_manager_reassignment(client):
     call_command("seed_stanco")
     _login(client, "admin@stancosolutions.com")
 
-    # Super Admin sidebar removes Vendor Onboarding, New Client Master, Daily Reports, Weekly Hiring Review
+    # Super Admin sidebar removes Client Master, Active Job Requirements, Vendor Onboarding, etc.
     overview = client.get(reverse("dashboards:admin_overview"))
     assert overview.status_code == 200
     html = overview.content.decode()
     assert "Overall Selections — Team-Wise Numbers" in html
     assert "Overall Selections Directory" not in html
-    for removed in ["Vendor Onboarding", "New Client Master", "Daily Reports", "Weekly Hiring Review"]:
+    assert "Team Selections vs Joining" not in html
+    assert "Pending to Join" not in html
+    assert "Business Head" in html
+    assert "Employee" in html
+    for removed in [
+        "Client Master",
+        "Active Job Requirements",
+        "Vendor Onboarding",
+        "New Client Master",
+        "Daily Reports",
+        "Weekly Hiring Review",
+    ]:
         assert removed not in html
 
     # Super Admin creates a new Manager login and a new Employee login

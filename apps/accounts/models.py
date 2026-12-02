@@ -102,6 +102,11 @@ class Team(TimeStampedModel):
     class Category(models.TextChoices):
         GENERAL_STAFFING = "GENERAL_STAFFING", "General Staffing"
 
+    class LeadRole(models.TextChoices):
+        EMPLOYEE = "EMPLOYEE", "Employee"
+        MANAGER = "MANAGER", "Manager"
+        BUSINESS_HEAD = "BUSINESS_HEAD", "Business Head"
+
     name = models.CharField(max_length=120, unique=True)
     category = models.CharField(
         max_length=24,
@@ -110,6 +115,18 @@ class Team(TimeStampedModel):
         db_index=True,
     )
     manager = models.ForeignKey(Manager, on_delete=models.PROTECT, related_name="teams")
+    lead_user = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="led_teams",
+    )
+    lead_role = models.CharField(
+        max_length=20,
+        choices=LeadRole.choices,
+        default=LeadRole.MANAGER,
+    )
     is_active = models.BooleanField(default=True)
 
     class Meta:
