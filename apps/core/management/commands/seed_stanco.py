@@ -62,16 +62,12 @@ class Command(BaseCommand):
             defaults={"employee_code": "MGR-002", "department": "Enterprise Operations — West & North"},
         )
         team_b, _ = Team.objects.update_or_create(
-            name="Stanco IT Hiring",
-            defaults={"manager": manager_b, "category": Team.Category.IT_TEAM},
+            name="Stanco Enterprise Staffing",
+            defaults={"manager": manager_b, "category": Team.Category.GENERAL_STAFFING},
         )
-        Team.objects.update_or_create(
-            name="Stanco Non-IT Operations",
-            defaults={"manager": manager, "category": Team.Category.NON_IT},
-        )
-        Team.objects.update_or_create(
-            name="Stanco PEM Non-IT",
-            defaults={"manager": manager_b, "category": Team.Category.PEM_NON_IT},
+        # Ensure all teams use mandatory General Staffing category
+        Team.objects.exclude(category=Team.Category.GENERAL_STAFFING).update(
+            category=Team.Category.GENERAL_STAFFING
         )
 
         # 3. 6 Team Members under Manager A (from Stanco Weekly Hiring Review)

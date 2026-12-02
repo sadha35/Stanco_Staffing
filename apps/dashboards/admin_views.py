@@ -133,7 +133,13 @@ def onboard_team(request):
         messages.error(request, "Selected manager does not exist.")
         return redirect("dashboards:admin_overview")
 
-    team = Team.objects.create(name=name, category=category, manager=manager, is_active=True)
+    # Force mandatory General Staffing category
+    team = Team.objects.create(
+        name=name,
+        category=Team.Category.GENERAL_STAFFING,
+        manager=manager,
+        is_active=True,
+    )
     AuditLog.objects.create(
         actor=request.user,
         action="ONBOARD_TEAM",

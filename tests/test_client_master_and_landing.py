@@ -60,11 +60,15 @@ def test_client_master_and_active_jobs_manager_vs_employee(client):
     assert create_job.status_code == 302
     assert JobRequirement.objects.filter(job_code="JOB-104").exists()
 
-    # Manager A views Daily Reports page (visuals + tables) and verifies a report
+    # Manager A views Daily Reports page (Daily Joining Count, Interview Count, Total CV; no old charts)
     rep_resp = client.get(reverse("reports:daily_reports"))
     assert rep_resp.status_code == 200
-    assert "dailyReportsBarChart" in rep_resp.content.decode()
-    assert "reportStatusDoughnut" in rep_resp.content.decode()
+    rep_html = rep_resp.content.decode()
+    assert "Daily Joining Count" in rep_html
+    assert "Interview Count" in rep_html
+    assert "Total CV" in rep_html
+    assert "dailyReportsBarChart" not in rep_html
+    assert "reportStatusDoughnut" not in rep_html
 
     pending = DailyReport.objects.filter(status=DailyReport.Status.PENDING).first()
     verify_resp = client.post(

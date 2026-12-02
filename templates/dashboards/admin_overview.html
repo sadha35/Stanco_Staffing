@@ -10,7 +10,7 @@
   <div class="rounded-xl stanco-surface border stanco-border overflow-hidden">
     <div class="stanco-navy-bg px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-white">
       <div>
-        <div class="text-[10px] font-semibold uppercase tracking-widest text-[#FFCB05]">SUPER ADMIN CONSOLE</div>
+        <div class="text-[10px] font-semibold uppercase tracking-widest text-[#FFCB05]">SUPER ADMIN CONSOLE &middot; GENERAL STAFFING</div>
         <h2 class="text-base sm:text-lg font-bold mt-0.5">Overall Selections &amp; Team-Wise Numbers</h2>
       </div>
       <div class="flex items-center gap-2">
@@ -23,68 +23,54 @@
       </div>
     </div>
 
-    <!-- Overall KPI Strip -->
+    <!-- Overall KPI Strip: Daily Joining Count, Interview Count, Total CV + Overall Selections -->
     <div class="p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-      <div class="p-3 rounded-lg badge-gold-tint">
-        <div class="text-[11px] stanco-text-secondary">Overall Selections</div>
-        <div class="mt-0.5 text-xl font-bold font-mono-num stanco-text-primary">{{ kpis.total_selected }}</div>
+      <div class="p-3 rounded-lg stanco-elevated border stanco-border">
+        <div class="text-[11px] stanco-text-secondary">Daily Joining Count</div>
+        <div class="mt-0.5 text-xl font-bold font-mono-num text-[#16A34A]">{{ kpis.total_joined }}</div>
       </div>
       <div class="p-3 rounded-lg stanco-elevated border stanco-border">
-        <div class="text-[11px] stanco-text-secondary">Total Joined</div>
-        <div class="mt-0.5 text-xl font-bold font-mono-num text-[#16A34A]">{{ kpis.total_joined }}</div>
+        <div class="text-[11px] stanco-text-secondary">Interview Count</div>
+        <div class="mt-0.5 text-xl font-bold font-mono-num text-[#0284C7]">{{ kpis.total_interviews }}</div>
+      </div>
+      <div class="p-3 rounded-lg badge-gold-tint">
+        <div class="text-[11px] stanco-text-secondary">Total CV</div>
+        <div class="mt-0.5 text-xl font-bold font-mono-num stanco-text-primary">{{ kpis.total_cvs }}</div>
+      </div>
+      <div class="p-3 rounded-lg stanco-elevated border stanco-border">
+        <div class="text-[11px] stanco-text-secondary">Overall Selections</div>
+        <div class="mt-0.5 text-xl font-bold font-mono-num stanco-text-primary">{{ kpis.total_selected }}</div>
       </div>
       <div class="p-3 rounded-lg stanco-elevated border stanco-border">
         <div class="text-[11px] stanco-text-secondary">Pending to Join</div>
         <div class="mt-0.5 text-xl font-bold font-mono-num text-[#D97706]">{{ kpis.pending_to_join }}</div>
       </div>
       <div class="p-3 rounded-lg stanco-elevated border stanco-border">
-        <div class="text-[11px] stanco-text-secondary">Total CVs Sourced</div>
-        <div class="mt-0.5 text-xl font-bold font-mono-num stanco-text-primary">{{ kpis.total_cvs }}</div>
-      </div>
-      <div class="p-3 rounded-lg stanco-elevated border stanco-border">
         <div class="text-[11px] stanco-text-secondary">Active Teams</div>
-        <div class="mt-0.5 text-xl font-bold font-mono-num text-[#0284C7]">{{ kpis.total_teams }}</div>
-      </div>
-      <div class="p-3 rounded-lg stanco-elevated border stanco-border">
-        <div class="text-[11px] stanco-text-secondary">Total Clients</div>
-        <div class="mt-0.5 text-xl font-bold font-mono-num stanco-text-primary">{{ kpis.total_clients }}</div>
+        <div class="mt-0.5 text-xl font-bold font-mono-num stanco-text-primary">{{ kpis.total_teams }}</div>
       </div>
     </div>
   </div>
 
-  <!-- Team Category Filter Pills -->
-  <div class="flex flex-wrap items-center gap-2 text-xs">
-    <a href="{% url 'dashboards:admin_overview' %}"
-       class="px-3 py-1.5 rounded-lg font-semibold {% if not filters.category %}btn-stanco-gold{% else %}stanco-surface border stanco-border stanco-text-primary hover:border-[#FFCB05]{% endif %}">
-      All Teams
-    </a>
-    {% for code, label in categories %}
-    <a href="?category={{ code }}"
-       class="px-3 py-1.5 rounded-lg font-semibold {% if filters.category == code %}btn-stanco-gold{% else %}stanco-surface border stanco-border stanco-text-primary hover:border-[#FFCB05]{% endif %}">
-      {{ label }}
-    </a>
-    {% endfor %}
-  </div>
-
-  <!-- Team-Wise Overall Selections Numbers Table + Chart -->
+  <!-- Team-Wise Overall Selections Numbers Table + Chart (Mandatory General Staffing) -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
     <div class="lg:col-span-8 stanco-surface rounded-xl border stanco-border overflow-hidden">
       <div class="px-4 py-3 border-b stanco-border flex items-center justify-between">
         <h3 class="text-sm font-semibold stanco-text-primary">Overall Selections — Team-Wise Numbers</h3>
-        <span class="text-[11px] stanco-text-secondary">{{ team_rows|length }} Teams</span>
+        <span class="px-2.5 py-0.5 rounded-full badge-gold-tint text-[11px] font-semibold">General Staffing</span>
       </div>
       <div class="overflow-x-auto">
         <table class="min-w-full text-[13px]">
           <thead class="stanco-navy-bg text-white text-[11px] uppercase tracking-wider">
             <tr>
               <th class="px-4 py-2.5 text-left font-semibold text-[#FFCB05]">Team</th>
-              <th class="px-3 py-2.5 text-left font-semibold">Vertical</th>
+              <th class="px-3 py-2.5 text-left font-semibold">Category</th>
               <th class="px-3 py-2.5 text-left font-semibold">Manager</th>
               <th class="px-3 py-2.5 text-right font-semibold">Members</th>
-              <th class="px-3 py-2.5 text-right font-semibold">CVs</th>
+              <th class="px-3 py-2.5 text-right font-semibold">Total CV</th>
               <th class="px-3 py-2.5 text-right font-semibold">Interviews</th>
               <th class="px-3 py-2.5 text-right font-semibold">Selected</th>
-              <th class="px-3 py-2.5 text-right font-semibold">Joined</th>
+              <th class="px-3 py-2.5 text-right font-semibold">Joining</th>
               <th class="px-4 py-2.5 text-right font-semibold">Pending Join</th>
             </tr>
           </thead>
@@ -93,7 +79,7 @@
             <tr class="hover:bg-[#FFCB05]/10 transition">
               <td class="px-4 py-2.5 font-semibold stanco-text-primary">{{ t.name }}</td>
               <td class="px-3 py-2.5">
-                <span class="px-2 py-0.5 rounded-md stanco-elevated border stanco-border text-[11px] font-medium">{{ t.category }}</span>
+                <span class="px-2 py-0.5 rounded-md stanco-elevated border stanco-border text-[11px] font-medium">General Staffing</span>
               </td>
               <td class="px-3 py-2.5 text-xs stanco-text-secondary">{{ t.manager_name }}</td>
               <td class="px-3 py-2.5 text-right font-mono-num stanco-text-secondary">{{ t.members }}</td>
@@ -105,7 +91,7 @@
             </tr>
             {% empty %}
             <tr>
-              <td colspan="9" class="px-4 py-6 text-center stanco-text-secondary">No teams in this vertical yet.</td>
+              <td colspan="9" class="px-4 py-6 text-center stanco-text-secondary">No teams onboarded yet.</td>
             </tr>
             {% endfor %}
           </tbody>
@@ -126,7 +112,7 @@
 
     <div class="lg:col-span-4 stanco-surface rounded-xl border stanco-border p-4">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-sm font-semibold stanco-text-primary">Team Selections vs Joined</h3>
+        <h3 class="text-sm font-semibold stanco-text-primary">Team Selections vs Joining</h3>
         <span class="text-[11px] stanco-text-secondary">Numbers by Team</span>
       </div>
       <div class="h-60">
@@ -135,7 +121,7 @@
     </div>
   </div>
 
-  <!-- Onboard New Team Drawer -->
+  <!-- Onboard New Team Drawer (Mandatory General Staffing Only) -->
   <div x-show="teamDrawer" x-cloak class="fixed inset-0 z-50 flex justify-end bg-black/55">
     <div @click.outside="teamDrawer = false" class="w-full max-w-md stanco-surface border-l stanco-border h-full flex flex-col shadow-2xl">
       <div class="stanco-navy-bg px-5 py-3.5 flex items-center justify-between text-white">
@@ -146,14 +132,12 @@
         {% csrf_token %}
         <div>
           <label class="block text-xs font-semibold stanco-text-secondary mb-1">Team Name *</label>
-          <input type="text" name="name" required placeholder="e.g. Chennai IT Recruitment Squad" class="stanco-input" />
+          <input type="text" name="name" required placeholder="e.g. Chennai General Staffing Squad" class="stanco-input" />
         </div>
         <div>
-          <label class="block text-xs font-semibold stanco-text-secondary mb-1">Team Vertical / Category *</label>
+          <label class="block text-xs font-semibold stanco-text-secondary mb-1">Team Category *</label>
           <select name="category" required class="stanco-input">
-            {% for code, label in categories %}
-            <option value="{{ code }}">{{ label }}</option>
-            {% endfor %}
+            <option value="GENERAL_STAFFING" selected>General Staffing</option>
           </select>
         </div>
         <div>

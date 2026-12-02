@@ -18,22 +18,26 @@ def test_super_admin_overall_selections_teams_and_vendor_onboarding(client):
     call_command("seed_stanco")
     _login(client, "admin@stancosolutions.com")
 
-    # Overall Selections & Team-Wise view
+    # Overall Selections & Team-Wise view (Mandatory General Staffing only)
     resp = client.get(reverse("dashboards:admin_overview"))
     assert resp.status_code == 200
     html = resp.content.decode()
     assert "A Stanco Solutions App" not in html
-    for vertical in ["IT Team", "Non IT", "PEM Non IT", "General Staffing"]:
-        assert vertical in html
+    assert "General Staffing" in html
+    assert "Daily Joining Count" in html
+    assert "Interview Count" in html
+    assert "Total CV" in html
+    for removed_cat in ["IT Team", "Non IT", "PEM Non IT"]:
+        assert removed_cat not in html
 
-    # Onboard a new team
+    # Onboard a new team (always General Staffing)
     mgr = Manager.objects.first()
     t_resp = client.post(
         reverse("dashboards:onboard_team"),
-        {"name": "Bengaluru PEM Squad", "category": Team.Category.PEM_NON_IT, "manager_id": mgr.id},
+        {"name": "Bengaluru Staffing Squad", "category": Team.Category.GENERAL_STAFFING, "manager_id": mgr.id},
     )
     assert t_resp.status_code == 302
-    assert Team.objects.filter(name="Bengaluru PEM Squad", category=Team.Category.PEM_NON_IT).exists()
+    assert Team.objects.filter(name="Bengaluru Staffing Squad", category=Team.Category.GENERAL_STAFFING).exists()
 
     # Vendor Onboarding
     v_resp = client.post(

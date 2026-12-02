@@ -24,7 +24,11 @@ def daily_reports_dashboard(request):
     approved_count = base_qs.filter(status=DailyReport.Status.APPROVED).count()
     returned_count = base_qs.filter(status=DailyReport.Status.RETURNED).count()
     pending_count = len(pending_reports)
-    total_cvs_reported = base_qs.aggregate(total=Sum("total_sourced"))["total"] or 0
+    agg = base_qs.aggregate(
+        total_cvs=Sum("total_sourced"),
+        total_interviews=Sum("interviews_scheduled"),
+        total_joining=Sum("joined"),
+    )
 
     filtered_qs = base_qs
     if status_filter in {DailyReport.Status.PENDING, DailyReport.Status.APPROVED, DailyReport.Status.RETURNED}:
@@ -32,27 +36,19 @@ def daily_reports_dashboard(request):
 
     all_reports = list(filtered_qs)
 
-    chart_payload = {
-        "status_labels": ["Pending Verification", "Approved & Locked", "Returned"],
-        "status_values": [pending_count, approved_count, returned_count],
-        "recruiter_names": [r.recruiter.user.full_name for r in base_qs[:10]],
-        "sourced_values": [r.total_sourced for r in base_qs[:10]],
-        "target_values": [r.daily_target for r in base_qs[:10]],
-        "interviews_values": [r.interviews_scheduled for r in base_qs[:10]],
-    }
-
     context = {
         "manager": manager,
         "pending_reports": pending_reports,
         "all_reports": all_reports,
         "status_filter": status_filter,
         "summary": {
+            "daily_joining": agg["total_joining"] or 0,
+            "interview_count": agg["total_interviews"] or 0,
+            "total_cvs": agg["total_cvs"] or 0,
             "pending": pending_count,
             "approved": approved_count,
             "returned": returned_count,
-            "total_cvs": total_cvs_reported,
         },
-        "chart_payload_json": json.dumps(chart_payload),
     }
     return render(request, "reports/daily_reports.html", context)
 

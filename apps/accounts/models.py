@@ -100,9 +100,6 @@ class Manager(TimeStampedModel):
 
 class Team(TimeStampedModel):
     class Category(models.TextChoices):
-        IT_TEAM = "IT_TEAM", "IT Team"
-        NON_IT = "NON_IT", "Non IT"
-        PEM_NON_IT = "PEM_NON_IT", "PEM Non IT"
         GENERAL_STAFFING = "GENERAL_STAFFING", "General Staffing"
 
     name = models.CharField(max_length=120, unique=True)
