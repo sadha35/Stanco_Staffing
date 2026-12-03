@@ -52,7 +52,6 @@ def test_client_master_and_active_jobs_manager_vs_employee(client):
         reverse("clients:job_create"),
         {
             "client": apex.id,
-            "job_code": "JOB-104",
             "title": "Shift Lead",
             "location": "Chennai",
             "openings": 4,
@@ -60,7 +59,7 @@ def test_client_master_and_active_jobs_manager_vs_employee(client):
         },
     )
     assert create_job.status_code == 302
-    assert JobRequirement.objects.filter(job_code="JOB-104").exists()
+    assert JobRequirement.objects.filter(title="Shift Lead").exists()
 
     # Manager A views Daily Reports page (Daily Joining Count, Interview Count, Total CV; no old charts)
     rep_resp = client.get(reverse("reports:daily_reports"))
@@ -92,12 +91,12 @@ def test_client_master_and_active_jobs_manager_vs_employee(client):
     assert "Read-Only Access" in emp_clients.content.decode()
     assert client.post(reverse("clients:create"), {"name": "Blocked"}).status_code == 403
 
-    # Employee sees Active Job Requirements (including JOB-104) read-only
+    # Employee sees Active Job Requirements (including Shift Lead) read-only
     emp_jobs = client.get(reverse("clients:active_jobs"))
     assert emp_jobs.status_code == 200
     assert len(emp_jobs.context["jobs"]) == 4
-    assert "JOB-104" in emp_jobs.content.decode()
-    assert client.post(reverse("clients:job_create"), {"job_code": "JOB-999"}).status_code == 403
+    assert "Shift Lead" in emp_jobs.content.decode()
+    assert client.post(reverse("clients:job_create"), {"title": "Blocked"}).status_code == 403
 
     # 3. Employee B (Priya Nair, reports to Arjun Mehta) sees only Manager B's 4 clients
     client.post(reverse("accounts:logout"))

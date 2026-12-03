@@ -34,6 +34,7 @@ class Client(TimeStampedModel):
     current_requirement = models.PositiveIntegerField(default=0)
     designation = models.CharField(max_length=160, default="Operations Executive")
     salary = models.CharField(max_length=80, default="₹25,000 - ₹35,000 / mo")
+    employee_benefits = models.CharField(max_length=255, blank=True, default="")
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE, db_index=True)
     contact_person = models.CharField(max_length=120, blank=True)
     email = models.EmailField(blank=True)
@@ -58,7 +59,7 @@ class JobRequirement(TimeStampedModel):
         CLOSED = "CLOSED", "Closed"
 
     client = models.ForeignKey(Client, on_delete=models.PROTECT, related_name="job_requirements")
-    job_code = models.CharField(max_length=32, unique=True)
+    job_code = models.CharField(max_length=32, unique=True, blank=True)
     title = models.CharField(max_length=160)
     location = models.CharField(max_length=120)
     openings = models.PositiveIntegerField(default=1)
@@ -75,6 +76,17 @@ class JobRequirement(TimeStampedModel):
         db_table = "job_requirements"
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["status", "assigned_manager"])]
+
+    def save(self, *args, **kwargs):
+        if not self.job_code:
+            last = JobRequirement.objects.order_by("-id").first()
+            next_num = (last.id + 101) if last else 101
+            candidate_code = f"JOB-{next_num}"
+            while JobRequirement.objects.filter(job_code=candidate_code).exists():
+                next_num += 1
+                candidate_code = f"JOB-{next_num}"
+            self.job_code = candidate_code
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.job_code} - {self.title} ({self.client.name})"

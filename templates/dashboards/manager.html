@@ -55,7 +55,7 @@
   </div>
 
   <!-- Compact Operational KPI Strip -->
-  <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+  <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
     <div class="stanco-surface rounded-xl border stanco-border px-4 py-3">
       <div class="text-[11px] font-medium stanco-text-secondary">Team Members</div>
       <div class="mt-0.5 text-xl font-bold font-mono-num stanco-text-primary">{{ summary_cards.total_team_members }}</div>
@@ -68,10 +68,6 @@
       <div class="text-[11px] font-medium stanco-text-secondary">Vendor Sourcing</div>
       <div class="mt-0.5 text-xl font-bold font-mono-num text-[#0284C7]">{{ summary_cards.vendor_sourcing }}</div>
     </div>
-    <a href="{% url 'reports:daily_reports' %}?status=PENDING" class="rounded-xl badge-gold-tint px-4 py-3 block hover:opacity-90 transition">
-      <div class="text-[11px] font-medium stanco-text-secondary">Pending Approvals</div>
-      <div class="mt-0.5 text-xl font-bold font-mono-num stanco-text-primary">{{ summary_cards.pending_approvals }}</div>
-    </a>
     <a href="{% url 'reports:daily_reports' %}?status=APPROVED" class="stanco-surface rounded-xl border stanco-border px-4 py-3 block hover:border-[#FFCB05] transition">
       <div class="text-[11px] font-medium stanco-text-secondary">Approved Reports</div>
       <div class="mt-0.5 text-xl font-bold font-mono-num text-[#16A34A]">{{ summary_cards.approved_reports }}</div>
@@ -165,61 +161,6 @@
     </div>
   </div>
 
-  <!-- Charts + Compact Recent Candidates (Fits cleanly on screen without overflow) -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-    <div class="lg:col-span-7 stanco-surface rounded-xl border stanco-border p-4">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-sm font-semibold stanco-text-primary">Recruiter Performance</h3>
-        <span class="text-[11px] font-mono-num stanco-text-secondary">{{ week_start|date:"d M" }} &ndash; {{ week_end|date:"d M Y" }}</span>
-      </div>
-      <div class="h-56">
-        <canvas id="teamBarChart"></canvas>
-      </div>
-    </div>
-
-    <!-- Compact Recent Candidates Widget (4 essential columns, fits inside screen) -->
-    <div class="lg:col-span-5 stanco-surface rounded-xl border stanco-border overflow-hidden">
-      <div class="px-4 py-3 border-b stanco-border flex items-center justify-between">
-        <h3 class="text-sm font-semibold stanco-text-primary">Recent Candidates</h3>
-        <span class="text-[11px] stanco-text-secondary">Selected Period</span>
-      </div>
-      <div class="max-h-60 overflow-y-auto">
-        <table class="w-full table-fixed text-xs">
-          <thead class="stanco-elevated stanco-text-secondary uppercase text-[10px] tracking-wider sticky top-0">
-            <tr>
-              <th class="px-3 py-2 text-left font-semibold w-[34%]">Candidate</th>
-              <th class="px-2 py-2 text-left font-semibold w-[22%]">Recruiter</th>
-              <th class="px-2 py-2 text-left font-semibold w-[24%]">Role</th>
-              <th class="px-3 py-2 text-right font-semibold w-[20%]">Status</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y stanco-border">
-            {% for c in recent_candidates|slice:":8" %}
-            <tr class="hover:bg-[#FFCB05]/10 transition">
-              <td class="px-3 py-2 font-medium stanco-text-primary truncate" title="{{ c.full_name }} ({{ c.candidate_code }})">{{ c.full_name }}</td>
-              <td class="px-2 py-2 stanco-text-secondary truncate">{{ c.recruiter.user.full_name }}</td>
-              <td class="px-2 py-2 stanco-text-secondary truncate" title="{{ c.job_requirement.title }}">{{ c.job_requirement.title }}</td>
-              <td class="px-3 py-2 text-right">
-                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold
-                  {% if c.status == 'JOINED' %}badge-active
-                  {% elif c.status == 'SELECTED' %}badge-urgent
-                  {% elif c.status == 'INTERVIEW_SCHEDULED' %}badge-on-hold
-                  {% else %}stanco-elevated stanco-text-secondary{% endif %}">
-                  {{ c.get_status_display }}
-                </span>
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="4" class="px-4 py-6 text-center stanco-text-secondary">No candidates in this range.</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
   <!-- Assign Target Modal -->
   <div x-show="targetModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
     <div @click.outside="targetModal = false" class="stanco-surface rounded-xl shadow-2xl border stanco-border w-full max-w-md overflow-hidden">
@@ -273,42 +214,4 @@
     </div>
   </div>
 </div>
-
-<script>
-  const chartData = {{ chart_data_json|safe }};
-  let barChartInstance;
-
-  function renderWeeklyCharts() {
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const textColor = isDark ? '#E2E8F0' : '#334155';
-    const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)';
-
-    if (barChartInstance) barChartInstance.destroy();
-
-    barChartInstance = new Chart(document.getElementById('teamBarChart'), {
-      type: 'bar',
-      data: {
-        labels: chartData.member_names,
-        datasets: [
-          { label: 'CVs Sourced', data: chartData.cvs_sourced, backgroundColor: isDark ? '#FFCB05' : '#102840', borderRadius: 4 },
-          { label: 'Interviews', data: chartData.interviews, backgroundColor: '#0284C7', borderRadius: 4 },
-          { label: 'Selected', data: chartData.selected, backgroundColor: '#D97706', borderRadius: 4 },
-          { label: 'Joined', data: chartData.joined, backgroundColor: '#16A34A', borderRadius: 4 },
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } } },
-        scales: {
-          x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } },
-          y: { beginAtZero: true, ticks: { precision: 0, color: textColor, font: { size: 11 } }, grid: { color: gridColor } }
-        }
-      }
-    });
-  }
-
-  renderWeeklyCharts();
-  window.addEventListener('stanco-theme-changed', renderWeeklyCharts);
-</script>
 {% endblock %}

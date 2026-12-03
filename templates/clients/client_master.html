@@ -20,6 +20,7 @@
          current_requirement: 0,
          designation: '',
          salary: '',
+         employee_benefits: '',
          status: 'ACTIVE'
        },
        openCreate() {
@@ -33,6 +34,7 @@
            current_requirement: 0,
            designation: '',
            salary: '',
+           employee_benefits: '',
            status: 'ACTIVE'
          };
          this.drawerOpen = true;
@@ -213,6 +215,7 @@
                         current_requirement: {{ c.current_requirement }},
                         designation: '{{ c.designation|escapejs }}',
                         salary: '{{ c.salary|escapejs }}',
+                        employee_benefits: '{{ c.employee_benefits|escapejs }}',
                         status: '{{ c.status|escapejs }}'
                       }, '{% url 'clients:update' c.id %}')"
                       class="px-2.5 py-1 rounded-md stanco-elevated border stanco-border hover:border-[#FFCB05] text-xs font-semibold">
@@ -283,6 +286,11 @@
         <div>
           <label class="block text-xs font-bold stanco-text-secondary mb-1">Designation *</label>
           <input type="text" name="designation" x-model="clientData.designation" required class="stanco-input" placeholder="e.g. Warehouse Associate / Shift Supervisor" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold stanco-text-secondary mb-1">Current Requirement Employee Benefits</label>
+          <input type="text" name="employee_benefits" x-model="clientData.employee_benefits" class="stanco-input" placeholder="e.g. PF, ESIC, Food, Transport, Accommodation" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
