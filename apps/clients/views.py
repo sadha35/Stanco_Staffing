@@ -288,12 +288,16 @@ def client_new_page(request):
     if not can_edit or manager is None:
         return HttpResponseForbidden("Only Managers and Super Admin can add Client Master records.")
 
+    db_industries = list(Client.objects.values_list("industry", flat=True).distinct())
+    default_industries = [label for _, label in Client.Industry.choices]
+    available_industries = sorted(set(db_industries + default_industries))
+
     return render(
         request,
         "clients/client_new.html",
         {
             "manager": manager,
-            "industries": [(i, i) for i in available_industries] if available_industries else Client.Industry.choices,
+            "industries": [(i, i) for i in available_industries],
             "statuses": Client.Status.choices,
         },
     )
