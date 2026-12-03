@@ -61,9 +61,9 @@ def test_recruiter_daily_reports_with_vendor_source(client):
     html = resp.content.decode()
     assert "Candidate Name" in html
     assert "Client Name" in html
-    assert "Interview Date" in html
-    assert "Work Location" in html
     assert "Source Type" in html
+    assert "Interview Date" not in html
+    assert "Work Location" not in html
 
     apex = Client.objects.get(name="Apex Manufacturing Pvt Ltd")
     vendor = Vendor.objects.first()
@@ -74,8 +74,6 @@ def test_recruiter_daily_reports_with_vendor_source(client):
             "form_action": "add_entry",
             "candidate_name": "Karthikeyan S",
             "client_id": apex.id,
-            "interview_date": "2026-12-03",
-            "work_location": "Chennai",
             "source_type": Candidate.SourceType.VENDOR,
             "vendor_id": vendor.id,
         },
@@ -83,7 +81,7 @@ def test_recruiter_daily_reports_with_vendor_source(client):
     assert add_resp.status_code == 302
     cand = Candidate.objects.get(full_name="Karthikeyan S")
     assert cand.vendor_id == vendor.id
-    assert cand.work_location == "Chennai"
+    assert cand.work_location == apex.location
 
 
 @pytest.mark.django_db

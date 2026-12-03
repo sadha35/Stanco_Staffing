@@ -52,16 +52,6 @@
         </select>
       </div>
 
-      <div>
-        <label class="block text-xs font-semibold stanco-text-secondary mb-1">Interview Date *</label>
-        <input type="date" name="interview_date" value="{{ today|date:'Y-m-d' }}" required class="stanco-input font-mono-num" />
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold stanco-text-secondary mb-1">Work Location *</label>
-        <input type="text" name="work_location" required placeholder="e.g. Chennai" class="stanco-input" />
-      </div>
-
       <div class="lg:col-span-2">
         <label class="block text-xs font-semibold stanco-text-secondary mb-1">Source Type *</label>
         <select name="source_type" x-model="sourceType" required class="stanco-input">
@@ -71,7 +61,7 @@
         </select>
       </div>
 
-      <div class="lg:col-span-2" x-show="sourceType === 'VENDOR'" x-cloak>
+      <div class="lg:col-span-3" x-show="sourceType === 'VENDOR'" x-cloak>
         <label class="block text-xs font-semibold stanco-text-secondary mb-1">Vendor Name *</label>
         <select name="vendor_id" :required="sourceType === 'VENDOR'" class="stanco-input">
           <option value="">Select Vendor</option>
@@ -81,7 +71,7 @@
         </select>
       </div>
 
-      <div class="lg:col-span-2">
+      <div :class="sourceType === 'VENDOR' ? 'lg:col-span-3' : 'lg:col-span-6'">
         <button type="submit" class="w-full py-2 px-4 rounded-lg btn-stanco-navy text-xs">
           + Add to Daily Report
         </button>
@@ -101,8 +91,6 @@
           <tr>
             <th class="px-4 py-2.5 text-left font-semibold text-[#FFCB05]">Candidate Name</th>
             <th class="px-3 py-2.5 text-left font-semibold">Client Name</th>
-            <th class="px-3 py-2.5 text-left font-semibold">Interview Date</th>
-            <th class="px-3 py-2.5 text-left font-semibold">Work Location</th>
             <th class="px-3 py-2.5 text-left font-semibold">Source Type / Vendor Name</th>
             <th class="px-4 py-2.5 text-right font-semibold">Status</th>
           </tr>
@@ -112,8 +100,6 @@
           <tr class="hover:bg-[#FFCB05]/10 transition">
             <td class="px-4 py-2.5 font-semibold stanco-text-primary">{{ iv.candidate.full_name }}</td>
             <td class="px-3 py-2.5 stanco-text-primary">{{ iv.client.name }}</td>
-            <td class="px-3 py-2.5 font-mono-num text-xs stanco-text-secondary">{{ iv.interview_at|date:"d M Y" }}</td>
-            <td class="px-3 py-2.5 text-xs stanco-text-secondary">{{ iv.candidate.work_location|default:iv.location }}</td>
             <td class="px-3 py-2.5 text-xs">
               <span class="px-2 py-0.5 rounded-md stanco-elevated border stanco-border font-medium">
                 {{ iv.candidate.get_source_type_display }}
@@ -128,7 +114,7 @@
           </tr>
           {% empty %}
           <tr>
-            <td colspan="6" class="px-5 py-8 text-center stanco-text-secondary">No entries logged yet. Use the form above to add your first entry.</td>
+            <td colspan="4" class="px-5 py-8 text-center stanco-text-secondary">No entries logged yet. Use the form above to add your first entry.</td>
           </tr>
           {% endfor %}
         </tbody>

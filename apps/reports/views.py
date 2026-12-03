@@ -168,13 +168,13 @@ def recruiter_daily_reports(request):
             cand_name = (request.POST.get("candidate_name") or "").strip()
             mobile = (request.POST.get("mobile") or "9000000000").strip()
             client_id = request.POST.get("client_id")
-            interview_date_str = request.POST.get("interview_date")
+            interview_date_str = (request.POST.get("interview_date") or "").strip()
             work_location = (request.POST.get("work_location") or "").strip()
             source_type = request.POST.get("source_type") or Candidate.SourceType.JOB_PORTAL
             vendor_id = request.POST.get("vendor_id") or None
 
-            if not cand_name or not client_id or not interview_date_str:
-                messages.error(request, "Candidate Name, Client Name, and Interview Date are required.")
+            if not cand_name or not client_id:
+                messages.error(request, "Candidate Name and Client Name are required.")
                 return redirect("reports:recruiter_daily")
 
             client_obj = get_object_or_404(Client, pk=client_id, manager=manager)
@@ -217,7 +217,7 @@ def recruiter_daily_reports(request):
                 sourced_at=timezone.localdate(),
                 stage=Candidate.Status.INTERVIEW_SCHEDULED,
             )
-            iv_date = timezone.datetime.fromisoformat(interview_date_str).date()
+            iv_date = timezone.datetime.fromisoformat(interview_date_str).date() if interview_date_str else timezone.localdate()
             iv_dt = timezone.make_aware(
                 timezone.datetime.combine(iv_date, timezone.datetime.min.time())
             ) + timezone.timedelta(hours=11)
