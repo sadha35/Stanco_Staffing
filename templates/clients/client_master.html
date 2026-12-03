@@ -4,7 +4,7 @@
 {% block page_heading %}Client Master{% endblock %}
 
 {% block content %}
-<div class="space-y-6"
+<div class="space-y-3.5"
      x-data="{
        drawerOpen: false,
        drawerMode: 'create',
@@ -87,26 +87,26 @@
       {% endif %}
     </div>
 
-    <div class="p-5 grid grid-cols-1 md:grid-cols-3 gap-4 border-b stanco-border">
-      <div class="p-4 rounded-xl stanco-elevated border stanco-border">
-        <div class="text-xs font-semibold stanco-text-secondary">Total Clients</div>
-        <div class="mt-1 text-2xl font-extrabold font-mono-num stanco-text-primary">{{ total_clients }}</div>
+    <div class="p-3.5 grid grid-cols-3 gap-3 border-b stanco-border">
+      <div class="px-3.5 py-2.5 rounded-lg stanco-elevated border stanco-border">
+        <div class="text-[11px] font-semibold stanco-text-secondary">Total Clients</div>
+        <div class="mt-0.5 text-xl font-bold font-mono-num stanco-text-primary">{{ total_clients }}</div>
       </div>
-      <div class="p-4 rounded-xl stanco-elevated border stanco-border">
-        <div class="text-xs font-semibold stanco-text-secondary">Total Active Headcount</div>
-        <div class="mt-1 text-2xl font-extrabold font-mono-num text-[#16A34A]">{{ total_active_headcount }}</div>
+      <div class="px-3.5 py-2.5 rounded-lg stanco-elevated border stanco-border">
+        <div class="text-[11px] font-semibold stanco-text-secondary">Total Active Headcount</div>
+        <div class="mt-0.5 text-xl font-bold font-mono-num text-[#16A34A]">{{ total_active_headcount }}</div>
       </div>
-      <div class="p-4 rounded-xl badge-gold-tint">
-        <div class="text-xs font-semibold stanco-text-secondary">Total Current Requirements</div>
-        <div class="mt-1 text-2xl font-extrabold font-mono-num stanco-text-primary">{{ total_open_requirements }}</div>
+      <div class="px-3.5 py-2.5 rounded-lg badge-gold-tint">
+        <div class="text-[11px] font-semibold stanco-text-secondary">Total Current Requirements</div>
+        <div class="mt-0.5 text-xl font-bold font-mono-num stanco-text-primary">{{ total_open_requirements }}</div>
       </div>
     </div>
 
     {% if can_edit and reporting_employees %}
-    <div class="px-5 py-3 stanco-elevated flex flex-wrap items-center gap-2 text-xs">
+    <div class="px-4 py-2 stanco-elevated flex flex-wrap items-center gap-1.5 text-[11px]">
       <span class="font-bold stanco-text-secondary">Visible to Reporting Employees ({{ reporting_employees|length }}):</span>
       {% for emp in reporting_employees %}
-      <span class="px-2.5 py-1 rounded-full stanco-surface border stanco-border font-semibold stanco-text-primary">
+      <span class="px-2 py-0.5 rounded-full stanco-surface border stanco-border font-medium stanco-text-primary">
         {{ emp.user.full_name }}
       </span>
       {% endfor %}
@@ -114,89 +114,89 @@
     {% endif %}
   </div>
 
-  <!-- Search & Filters Bar -->
-  <form method="get" class="rounded-xl stanco-surface border stanco-border p-4 flex flex-wrap items-center gap-3 shadow-xs">
-    <div class="flex-1 min-w-[220px]">
-      <input type="text" name="q" value="{{ filters.q }}" placeholder="Search Client Name, Designation, Location, Salary..."
-             class="stanco-input" />
+  <!-- Compact Search & Filters Bar -->
+  <form method="get" class="rounded-xl stanco-surface border stanco-border p-3 flex flex-wrap items-center gap-2 shadow-xs">
+    <div class="flex-1 min-w-[180px]">
+      <input type="text" name="q" value="{{ filters.q }}" placeholder="Search Client, Designation, Location, Salary..."
+             class="stanco-input !py-1.5 !text-xs" />
     </div>
-    <div class="w-44">
-      <select name="industry" class="stanco-input">
+    <div class="w-40">
+      <select name="industry" class="stanco-input !py-1.5 !text-xs">
         <option value="">All Industries</option>
         {% for val, label in industries %}
         <option value="{{ val }}" {% if filters.industry == val %}selected{% endif %}>{{ label }}</option>
         {% endfor %}
       </select>
     </div>
-    <div class="w-40">
-      <select name="location" class="stanco-input">
+    <div class="w-36">
+      <select name="location" class="stanco-input !py-1.5 !text-xs">
         <option value="">All Locations</option>
         {% for loc in available_locations %}
         <option value="{{ loc }}" {% if filters.location == loc %}selected{% endif %}>{{ loc }}</option>
         {% endfor %}
       </select>
     </div>
-    <div class="w-40">
-      <select name="status" class="stanco-input">
+    <div class="w-32">
+      <select name="status" class="stanco-input !py-1.5 !text-xs">
         <option value="">All Statuses</option>
         {% for val, label in statuses %}
         <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>
         {% endfor %}
       </select>
     </div>
-    <div class="w-40">
-      <select name="sort" class="stanco-input">
+    <div class="w-36">
+      <select name="sort" class="stanco-input !py-1.5 !text-xs">
         <option value="name" {% if filters.sort == 'name' %}selected{% endif %}>Sort: Name (A-Z)</option>
-        <option value="-current_requirement" {% if filters.sort == '-current_requirement' %}selected{% endif %}>Sort: Open Reqs (High)</option>
-        <option value="-active_count" {% if filters.sort == '-active_count' %}selected{% endif %}>Sort: Active Count (High)</option>
+        <option value="-current_requirement" {% if filters.sort == '-current_requirement' %}selected{% endif %}>Sort: Open Reqs</option>
+        <option value="-active_count" {% if filters.sort == '-active_count' %}selected{% endif %}>Sort: Active Count</option>
         <option value="location" {% if filters.sort == 'location' %}selected{% endif %}>Sort: Location</option>
       </select>
     </div>
-    <button type="submit" class="px-4 py-2 rounded-lg btn-stanco-navy text-xs">Apply</button>
+    <button type="submit" class="px-3.5 py-1.5 rounded-lg btn-stanco-gold text-xs">Apply</button>
     {% if filters.q or filters.industry or filters.location or filters.status %}
-    <a href="{% url 'clients:master' %}" class="px-3 py-2 rounded-lg stanco-elevated border stanco-border text-xs font-semibold">Reset</a>
+    <a href="{% url 'clients:master' %}" class="px-2.5 py-1.5 rounded-lg stanco-elevated border stanco-border text-xs font-medium">Reset</a>
     {% endif %}
   </form>
 
-  <!-- Client Master Table (8 Exact Columns + Actions for Managers) -->
-  <div class="rounded-2xl stanco-surface border stanco-border shadow-sm overflow-hidden">
-    <div class="overflow-x-auto max-h-[600px]">
-      <table class="min-w-full text-sm">
-        <thead class="stanco-navy-bg text-white sticky top-0 z-10 text-xs uppercase tracking-wider">
+  <!-- Compact Client Master Table (All columns visible cleanly within viewport) -->
+  <div class="rounded-xl stanco-surface border stanco-border shadow-xs overflow-hidden">
+    <div class="overflow-x-auto max-h-[540px]">
+      <table class="w-full lg:table-fixed text-xs">
+        <thead class="stanco-navy-bg text-white sticky top-0 z-10 text-[10px] uppercase tracking-wider">
           <tr>
-            <th class="px-5 py-3.5 text-left font-bold">Client Name</th>
-            <th class="px-4 py-3.5 text-left font-bold">Industry</th>
-            <th class="px-4 py-3.5 text-left font-bold">Location</th>
-            <th class="px-4 py-3.5 text-right font-bold">Active Count</th>
-            <th class="px-4 py-3.5 text-right font-bold">Current Requirement</th>
-            <th class="px-4 py-3.5 text-left font-bold">Designation</th>
-            <th class="px-4 py-3.5 text-left font-bold">Salary</th>
-            <th class="px-4 py-3.5 text-left font-bold">Status</th>
+            <th class="px-3 py-2.5 text-left font-semibold text-[#FFCB05] {% if can_edit %}w-[15%]{% else %}w-[17%]{% endif %}">Client Name</th>
+            <th class="px-2.5 py-2.5 text-left font-semibold {% if can_edit %}w-[14%]{% else %}w-[16%]{% endif %}">Industry</th>
+            <th class="px-2.5 py-2.5 text-left font-semibold {% if can_edit %}w-[13%]{% else %}w-[14%]{% endif %}">Location</th>
+            <th class="px-2 py-2.5 text-right font-semibold w-[6%]">Active</th>
+            <th class="px-2 py-2.5 text-right font-semibold w-[7%]">Req.</th>
+            <th class="px-2.5 py-2.5 text-left font-semibold {% if can_edit %}w-[15%]{% else %}w-[18%]{% endif %}">Designation</th>
+            <th class="px-2.5 py-2.5 text-left font-semibold {% if can_edit %}w-[13%]{% else %}w-[14%]{% endif %}">Salary</th>
+            <th class="px-2 py-2.5 text-left font-semibold w-[8%]">Status</th>
             {% if can_edit %}
-            <th class="px-5 py-3.5 text-right font-bold">Actions</th>
+            <th class="px-3 py-2.5 text-right font-semibold w-[9%]">Actions</th>
             {% endif %}
           </tr>
         </thead>
         <tbody class="divide-y stanco-border">
           {% for c in clients %}
           <tr class="hover:bg-[#FFCB05]/10 transition">
-            <td class="px-5 py-3.5 font-bold stanco-text-primary whitespace-nowrap">{{ c.name }}</td>
-            <td class="px-4 py-3.5 whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded-md stanco-elevated border stanco-border text-xs font-semibold">{{ c.industry }}</span>
+            <td class="px-3 py-2 font-semibold stanco-text-primary truncate" title="{{ c.name }}">{{ c.name }}</td>
+            <td class="px-2.5 py-2 truncate" title="{{ c.industry }}">
+              <span class="inline-block max-w-full truncate px-2 py-0.5 rounded stanco-elevated border stanco-border text-[11px] font-medium">{{ c.industry }}</span>
             </td>
-            <td class="px-4 py-3.5 text-xs font-medium stanco-text-secondary whitespace-nowrap">{{ c.location }}</td>
-            <td class="px-4 py-3.5 text-right font-mono-num font-bold stanco-text-primary">{{ c.active_count }}</td>
-            <td class="px-4 py-3.5 text-right font-mono-num">
+            <td class="px-2.5 py-2 stanco-text-secondary truncate" title="{{ c.location }}">{{ c.location }}</td>
+            <td class="px-2 py-2 text-right font-mono-num font-semibold stanco-text-primary">{{ c.active_count }}</td>
+            <td class="px-2 py-2 text-right font-mono-num">
               {% if c.current_requirement > 0 %}
-              <span class="px-2.5 py-1 rounded-full badge-gold-tint font-bold text-xs">{{ c.current_requirement }}</span>
+              <span class="px-2 py-0.5 rounded-full badge-gold-tint font-bold text-[11px]">{{ c.current_requirement }}</span>
               {% else %}
-              <span class="stanco-text-secondary text-xs">0</span>
+              <span class="stanco-text-secondary">0</span>
               {% endif %}
             </td>
-            <td class="px-4 py-3.5 text-xs font-semibold stanco-text-primary whitespace-nowrap">{{ c.designation }}</td>
-            <td class="px-4 py-3.5 font-mono-num text-xs font-semibold stanco-text-primary whitespace-nowrap">{{ c.salary }}</td>
-            <td class="px-4 py-3.5 whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold
+            <td class="px-2.5 py-2 font-medium stanco-text-primary truncate" title="{{ c.designation }}">{{ c.designation }}</td>
+            <td class="px-2.5 py-2 font-mono-num text-[11px] stanco-text-primary truncate" title="{{ c.salary }}">{{ c.salary }}</td>
+            <td class="px-2 py-2 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold
                 {% if c.status == 'ACTIVE' %}badge-active
                 {% elif c.status == 'URGENT_HIRING' %}badge-urgent
                 {% elif c.status == 'ON_HOLD' %}badge-on-hold
@@ -205,7 +205,7 @@
               </span>
             </td>
             {% if can_edit %}
-            <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
+            <td class="px-3 py-2 text-right whitespace-nowrap space-x-1">
               <button type="button"
                       @click="openEdit({
                         name: '{{ c.name|escapejs }}',
@@ -218,20 +218,20 @@
                         employee_benefits: '{{ c.employee_benefits|escapejs }}',
                         status: '{{ c.status|escapejs }}'
                       }, '{% url 'clients:update' c.id %}')"
-                      class="px-2.5 py-1 rounded-md stanco-elevated border stanco-border hover:border-[#FFCB05] text-xs font-semibold">
+                      class="px-2 py-0.5 rounded stanco-elevated border stanco-border hover:border-[#FFCB05] text-[11px] font-medium">
                 Edit
               </button>
               <button type="button"
                       @click="openDelete('{{ c.name|escapejs }}', '{% url 'clients:delete' c.id %}')"
-                      class="px-2.5 py-1 rounded-md badge-closed text-xs font-semibold">
-                Delete
+                      class="px-2 py-0.5 rounded badge-closed text-[11px] font-medium">
+                Del
               </button>
             </td>
             {% endif %}
           </tr>
           {% empty %}
           <tr>
-            <td colspan="{% if can_edit %}9{% else %}8{% endif %}" class="px-6 py-10 text-center text-sm stanco-text-secondary">
+            <td colspan="{% if can_edit %}9{% else %}8{% endif %}" class="px-6 py-8 text-center text-xs stanco-text-secondary">
               No Client Master records match your filters.
             </td>
           </tr>
