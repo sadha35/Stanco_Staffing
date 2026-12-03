@@ -4,23 +4,24 @@
    ========================================================================== */
 
 :root {
-  /* Brand Core */
-  --stanco-navy: #102840;
-  --stanco-navy-hover: #0a1929;
-  --stanco-navy-light: #2a4866;
-  --stanco-gold: #ffcb05;
-  --stanco-gold-hover: #e5b500;
-  --stanco-gold-tint: #fff9db;
+  /* Official STANCO Brand Core (from stancosolutions.com) */
+  --stanco-navy: #042b61;
+  --stanco-navy-hover: #031e45;
+  --stanco-navy-light: #122a4d;
+  --stanco-midnight: #121b2e;
+  --stanco-gold: #fece00;
+  --stanco-gold-hover: #e5ba00;
+  --stanco-gold-tint: #fffbe6;
 
-  /* Neutrals & Surfaces (Light Mode) */
-  --bg-page: #f8fafc;
+  /* Neutrals & Surfaces (Light Mode — stancosolutions.com) */
+  --bg-page: #f6f7fa;
   --bg-surface: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --border-color: #e2e8f0;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-on-gold: #102840;
-  --logo-primary: #102840;
+  --bg-elevated: #f3f4f6;
+  --border-color: #eaeaea;
+  --text-primary: #191f29;
+  --text-secondary: #74787c;
+  --text-on-gold: #042b61;
+  --logo-primary: #042b61;
 
   /* Semantic Status */
   --status-success: #16a34a;
@@ -29,29 +30,34 @@
   --status-warning-bg: #fef3c7;
   --status-error: #dc2626;
   --status-error-bg: #fee2e2;
-  --status-info: #0284c7;
+  --status-info: #1e6ee7;
   --status-info-bg: #e0f2fe;
 
-  /* Typography */
-  --font-sans: "Segoe UI Variable", "Segoe UI", "Inter", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  /* Typography (Outfit headings + Inter body + Windows fallback) */
+  --font-heading: "Outfit", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-sans: "Inter", "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   --font-mono: "Cascadia Code", "Consolas", monospace;
 }
 
 [data-theme="dark"] {
-  --bg-page: #0a1929;
-  --bg-surface: #102840;
-  --bg-elevated: #1e293b;
-  --border-color: #2c3e50;
+  --bg-page: #0b1324;
+  --bg-surface: #121b2e;
+  --bg-elevated: #19243b;
+  --border-color: #263450;
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
-  --text-on-gold: #0a1929;
-  --stanco-gold-tint: rgba(255, 203, 5, 0.11);
+  --text-on-gold: #042b61;
+  --stanco-gold-tint: rgba(254, 206, 0, 0.12);
   --logo-primary: #ffffff;
 
   --status-success-bg: rgba(22, 163, 74, 0.16);
   --status-warning-bg: rgba(217, 119, 6, 0.18);
   --status-error-bg: rgba(220, 38, 38, 0.16);
-  --status-info-bg: rgba(2, 132, 199, 0.16);
+  --status-info-bg: rgba(30, 110, 231, 0.18);
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-heading);
 }
 
 html,

@@ -4,12 +4,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Accelerate Growth. Deployed Faster. STANCO General Staffing Management command center for managers and teams." />
+  <meta name="description" content="STANCO General Staffing Management — Empowering Careers, Enabling Success. Tailored Recruitment for Lasting Success." />
   <meta property="og:title" content="STANCO | General Staffing Management" />
-  <meta property="og:description" content="Empower your workforce with Stanco's enterprise staffing command center." />
+  <meta property="og:description" content="Partner with STANCO to streamline general staffing operations, client master portfolios, and real-time hiring reviews." />
   <meta property="og:type" content="website" />
   <title>STANCO | General Staffing Management</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23102840'/%3E%3Ccircle cx='18' cy='24' r='4' fill='%23FFCB05'/%3E%3Ccircle cx='32' cy='18' r='4.5' fill='%23FFCB05'/%3E%3Ccircle cx='46' cy='24' r='4' fill='%23FFCB05'/%3E%3Cpath d='M10 34c4 6 8 8 10 8 5 0 7-6 12-6s7 6 12 6c2 0 6-2 10-8' stroke='%23FFCB05' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23042B61'/%3E%3Ccircle cx='18' cy='24' r='4' fill='%23FECE00'/%3E%3Ccircle cx='32' cy='18' r='4.5' fill='%23FECE00'/%3E%3Ccircle cx='46' cy='24' r='4' fill='%23FECE00'/%3E%3Cpath d='M10 34c4 6 8 8 10 8 5 0 7-6 12-6s7 6 12 6c2 0 6-2 10-8' stroke='%23FECE00' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
   <script src="{% static 'js/theme.js' %}"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
@@ -17,28 +20,28 @@
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden scroll-smooth" x-data="{ isDark: document.documentElement.getAttribute('data-theme') === 'dark' }">
 
-  <!-- Sticky Top Navigation Bar (Always visible when scrolling to Features / Career Pathways / Client Master) -->
-  <header class="sticky top-0 z-50 stanco-surface/95 backdrop-blur-md border-b stanco-border shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+  <!-- Sticky White Corporate Navbar (Official stancosolutions.com Style) -->
+  <header class="sticky top-0 z-50 stanco-surface border-b stanco-border shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-2.5 flex items-center justify-between gap-4">
       <a href="{% url 'dashboards:landing' %}">
         {% include "components/stanco_logo.html" %}
       </a>
 
-      <nav class="hidden md:flex items-center gap-7 text-sm font-semibold stanco-text-primary">
-        <a href="#features" class="hover:text-[#FFCB05] transition">Features</a>
-        <a href="#career-pathways" class="hover:text-[#FFCB05] transition">Career Pathways</a>
-        <a href="#client-master-card" class="hover:text-[#FFCB05] transition">Client Master</a>
+      <nav class="hidden md:flex items-center gap-7 text-xs font-bold tracking-wider uppercase stanco-text-primary font-heading">
+        <a href="#features" class="hover:text-[#042B61] dark:hover:text-[#FECE00] transition">Services</a>
+        <a href="#approach" class="hover:text-[#042B61] dark:hover:text-[#FECE00] transition">Our Approach</a>
+        <a href="#client-master-card" class="hover:text-[#042B61] dark:hover:text-[#FECE00] transition">Client Master</a>
       </nav>
 
       <div class="flex items-center gap-3">
-        <!-- Theme Toggle Switch -->
+        <!-- Theme Switcher -->
         <button type="button"
                 @click="isDark = (window.toggleStancoTheme() === 'dark')"
-                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full stanco-elevated border stanco-border text-xs font-semibold stanco-text-primary hover:border-[#FFCB05] transition"
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg stanco-elevated border stanco-border text-xs font-semibold stanco-text-primary hover:border-[#FECE00] transition"
                 aria-label="Toggle Theme">
-          <span class="hidden sm:inline">Toggle Theme</span>
+          <span class="hidden sm:inline">Theme</span>
           <span class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
-                :class="isDark ? 'bg-[#FFCB05]' : 'bg-[#102840]'">
+                :class="isDark ? 'bg-[#FECE00]' : 'bg-[#042B61]'">
             <span class="inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform"
                   :class="isDark ? 'translate-x-4' : 'translate-x-1'"></span>
           </span>
@@ -46,129 +49,106 @@
 
         {% if request.user.is_authenticated %}
         <a href="{% url 'dashboards:home' %}"
-           class="px-5 py-2 rounded-full btn-stanco-gold text-xs font-bold shadow-xs transition">
-          Open Workspace &rarr;
+           class="px-5 py-2.5 rounded-[7px] bg-[#042B61] hover:bg-[#031E45] text-white text-xs font-bold uppercase tracking-wider font-heading shadow-xs transition">
+          Open Workspace
         </a>
         {% else %}
         <a href="{% url 'accounts:login' %}"
-           class="px-5 py-2 rounded-full btn-stanco-gold text-xs font-bold shadow-xs transition">
-          Get Started
+           class="px-5 py-2.5 rounded-[7px] bg-[#042B61] hover:bg-[#031E45] text-white text-xs font-bold uppercase tracking-wider font-heading shadow-xs transition">
+          Sign In
         </a>
         {% endif %}
       </div>
     </div>
   </header>
 
-  <!-- HERO (Diagonal Navy/Gold Speed-Ribbon Composition) -->
-  <div class="relative overflow-hidden border-b stanco-border">
-
-    <!-- Background Diagonal Workforce Collage Layer (Right Side) -->
-    <div class="hidden lg:block pointer-events-none absolute inset-y-0 right-0 w-[58%] overflow-hidden" aria-hidden="true">
-      <!-- Outer Navy Slash -->
-      <div class="absolute inset-0 stanco-navy-bg stanco-diagonal-clip"></div>
-      <!-- Energetic Gold / Amber Ribbon Accent -->
-      <div class="absolute inset-y-0 left-0 w-24 stanco-gold-ribbon -skew-x-[14deg] translate-x-10 opacity-95 shadow-2xl"></div>
-      <!-- Workforce Photographic Collage -->
-      <div class="absolute inset-0 stanco-diagonal-clip ml-8 overflow-hidden">
-        <img src="{% static 'img/stanco-workforce-hero.jpg' %}"
-             alt="General staffing workforce across warehouse, manufacturing, and operations"
-             class="w-full h-full object-cover object-center opacity-80 mix-blend-luminosity scale-105" />
-        <div class="absolute inset-0 bg-gradient-to-tr from-[#102840]/90 via-[#102840]/55 to-[#FFCB05]/20"></div>
-        <!-- Animated Upward Growth Vectors & Chevrons -->
-        <svg class="absolute inset-0 w-full h-full opacity-55" viewBox="0 0 800 640" fill="none">
-          <path d="M90 540 L310 350 L430 410 L710 110" stroke="#FFCB05" stroke-width="3" class="animate-dash-flow" />
-          <path d="M685 110 L715 105 L710 135" stroke="#FFCB05" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M160 580 L380 420 L510 470 L760 220" stroke="#38BDF8" stroke-width="2" class="animate-dash-flow" />
-        </svg>
-        <!-- Energetic Glowing Orb -->
-        <div class="absolute top-16 left-12 w-56 h-56 rounded-full bg-[#FFCB05]/30 blur-3xl animate-glow-pulse"></div>
-      </div>
+  <!-- Full-Width Corporate Hero with stancosolutions.com Angled Chevron Overlay & Live Workforce Photography -->
+  <section class="relative overflow-hidden bg-[#121B2E] text-white">
+    <!-- Background Workforce Photography -->
+    <div class="absolute inset-0">
+      <img src="{% static 'img/stanco-workforce-hero.jpg' %}"
+           alt="STANCO General Staffing Workforce"
+           class="w-full h-full object-cover object-center opacity-45" />
+      <!-- Official Dark Left-to-Right Gradient + Translucent Geometric Chevron -->
+      <div class="absolute inset-0 bg-gradient-to-r from-[#0B1324] via-[#121B2E]/88 to-[#042B61]/45"></div>
+      <svg class="pointer-events-none absolute right-0 inset-y-0 h-full w-2/3 opacity-25" viewBox="0 0 800 600" fill="none" aria-hidden="true">
+        <path d="M260 -40 L620 300 L260 640" stroke="#FFFFFF" stroke-width="54" stroke-linejoin="round" stroke-opacity="0.18" />
+        <path d="M120 520 L340 340 L470 400 L720 120" stroke="#FECE00" stroke-width="3" class="animate-dash-flow" />
+      </svg>
     </div>
 
-    <!-- Bottom-Left Gold Speed Swoosh -->
-    <div class="hidden lg:block pointer-events-none absolute -bottom-12 left-0 w-[52%] h-24 stanco-gold-ribbon -rotate-6 opacity-90" aria-hidden="true"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 lg:pt-18 lg:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <!-- Left Hero Copy -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-[#FECE00] font-heading">
+            <span class="w-6 h-0.5 bg-[#FECE00]"></span>
+            WELCOME TO STANCO &middot; GENERAL STAFFING
+          </div>
 
-    <!-- Main Hero Content -->
-    <section class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pb-20">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-        <!-- Left Column: Bold Headline + Subcopy + Stacked Pill CTAs -->
-        <div class="lg:col-span-5 space-y-5 pt-2 lg:pt-6">
-          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] stanco-text-primary">
+          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-white font-heading">
             Accelerate Growth.<br />
-            <span class="text-[#102840] dark:text-[#FFCB05]">Deployed Faster.</span>
+            <span class="text-[#FECE00]">Deployed Faster.</span>
           </h1>
 
-          <p class="text-sm sm:text-[15px] stanco-text-secondary leading-relaxed max-w-md">
-            Empower your workforce with Stanco's enterprise staffing command center. Seamlessly connect managers and teams with a unified Client Master, real-time tracking, and streamlined general staffing workflows.
+          <p class="text-sm sm:text-base text-slate-200 leading-relaxed max-w-xl">
+            Partner with STANCO to source top-tier general staffing talent across manufacturing, logistics, retail, and operations. Unify your Client Master, active job requirements, and daily hiring reviews in one command center.
           </p>
 
-          <!-- Stacked Pill CTA Buttons (Matches Attachment) -->
-          <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-start gap-3 pt-2 max-w-xs">
+          <div class="flex flex-wrap items-center gap-3.5 pt-2">
             <a href="{% url 'accounts:login' %}"
-               class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full btn-stanco-gold text-sm font-bold shadow-md hover:shadow-lg transition">
-              <span>Launch Manager Portal</span>
-              <span aria-hidden="true">&#8599;</span>
+               class="px-7 py-3 rounded-[7px] bg-[#FECE00] hover:bg-[#E5BA00] text-[#042B61] text-sm font-bold font-heading shadow-md transition">
+              Launch Manager Portal &#8599;
             </a>
             <a href="{% url 'accounts:login' %}"
-               class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full stanco-navy-bg text-white hover:bg-[#0A1929] border border-white/15 text-sm font-bold shadow-md transition">
-              <span>Employee Dashboard</span>
+               class="px-7 py-3 rounded-[7px] bg-white/10 hover:bg-white/20 border border-white/25 text-white text-sm font-bold font-heading transition">
+              Employee Dashboard
             </a>
           </div>
         </div>
 
-        <!-- Mobile Workforce Hero Preview Image -->
-        <div class="lg:hidden rounded-2xl overflow-hidden border stanco-border shadow-lg relative h-52">
-          <img src="{% static 'img/stanco-workforce-hero.jpg' %}" alt="General Staffing Workforce" class="w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-tr from-[#102840]/80 via-transparent to-[#FFCB05]/25"></div>
-        </div>
-      </div>
-
-      <!-- BOTTOM FLOATING TRIO (Live Client Master + Staffing Growth Index + Career Progression) -->
-      <div id="client-master-card" class="scroll-mt-24 mt-10 lg:mt-14 grid grid-cols-1 lg:grid-cols-12 gap-5 items-end">
-
-        <!-- 1. Floating Pill Badges + Live Client Master Card -->
-        <div class="lg:col-span-6 relative">
-          <!-- Floating Metric Pills (Overlap Left on Desktop) -->
-          <div class="flex lg:flex-col gap-2.5 mb-3 lg:mb-0 lg:absolute lg:-left-16 lg:bottom-4 z-20">
-            <div class="rounded-2xl glass-metric-card border stanco-border shadow-lg px-4 py-2.5 text-center animate-float">
-              <div class="text-[10px] font-semibold stanco-text-secondary">Open Requirements</div>
-              <div class="text-base font-extrabold font-mono-num text-[#16A34A]">+{{ live_kpis.total_open_requirements }}</div>
+        <!-- Right Live Client Master & Metrics Panel -->
+        <div id="client-master-card" class="scroll-mt-24 lg:col-span-6 space-y-4">
+          <!-- Live Stats Strip -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-xl bg-[#121B2E]/85 backdrop-blur-md border border-white/15 p-3.5">
+              <div class="text-[11px] text-slate-300 font-medium">Active Headcount</div>
+              <div class="mt-0.5 text-2xl font-extrabold font-mono-num text-white">{{ live_kpis.total_active_headcount }}+</div>
             </div>
-            <div class="rounded-2xl bg-[#FFCB05] text-[#102840] shadow-lg px-4 py-2.5 text-center animate-float-delayed">
-              <div class="text-[10px] font-bold opacity-85">Active Count</div>
-              <div class="text-base font-extrabold font-mono-num">{{ live_kpis.total_active_headcount }}+</div>
+            <div class="rounded-xl bg-[#FECE00] text-[#042B61] p-3.5 shadow-md">
+              <div class="text-[11px] font-bold opacity-85">Open Requirements</div>
+              <div class="mt-0.5 text-2xl font-extrabold font-mono-num">{{ live_kpis.total_open_requirements }}</div>
+            </div>
+            <div class="rounded-xl bg-[#121B2E]/85 backdrop-blur-md border border-white/15 p-3.5">
+              <div class="text-[11px] text-slate-300 font-medium">Active Clients</div>
+              <div class="mt-0.5 text-2xl font-extrabold font-mono-num text-[#FECE00]">{{ live_kpis.active_clients }}</div>
             </div>
           </div>
 
-          <!-- Live Client Master Glass Card -->
-          <div class="rounded-2xl glass-metric-card border stanco-border shadow-2xl overflow-hidden lg:ml-14">
-            <div class="px-4 py-3 border-b stanco-border flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-md stanco-navy-bg text-[#FFCB05] text-[10px] font-black flex items-center justify-center">S</span>
-                <span class="text-sm font-bold stanco-text-primary">Client Master</span>
-              </div>
-              <span class="px-2.5 py-0.5 rounded-md stanco-navy-bg text-[#FFCB05] text-[10px] font-bold">LIVE DB</span>
+          <!-- Live Client Master Card -->
+          <div class="rounded-xl bg-white/95 dark:bg-[#121B2E]/95 text-[#191F29] dark:text-white border border-white/20 shadow-2xl overflow-hidden">
+            <div class="bg-[#042B61] px-4 py-3 flex items-center justify-between text-white">
+              <span class="text-xs font-bold tracking-wider uppercase font-heading">Live Client Master</span>
+              <span class="px-2 py-0.5 rounded bg-[#FECE00] text-[#042B61] text-[10px] font-bold">REAL-TIME DB</span>
             </div>
-
             <div class="p-4">
               <table class="w-full text-xs">
                 <thead>
                   <tr class="stanco-text-secondary text-[10px] uppercase tracking-wider border-b stanco-border">
-                    <th class="pb-2 text-left font-semibold">Client Name</th>
+                    <th class="pb-2 text-left font-semibold">Client</th>
                     <th class="pb-2 text-left font-semibold">Location</th>
                     <th class="pb-2 text-left font-semibold hidden sm:table-cell">Designation</th>
-                    <th class="pb-2 text-right font-semibold">Active</th>
+                    <th class="pb-2 text-right font-semibold">Openings</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y stanco-border">
-                  {% for c in preview_clients|slice:":3" %}
+                  {% for c in preview_clients %}
                   <tr>
-                    <td class="py-2.5 font-semibold stanco-text-primary truncate max-w-[140px]">{{ c.name }}</td>
-                    <td class="py-2.5 stanco-text-secondary">{{ c.location }}</td>
-                    <td class="py-2.5 stanco-text-secondary hidden sm:table-cell truncate max-w-[130px]">{{ c.designation }}</td>
-                    <td class="py-2.5 text-right">
-                      <span class="px-2 py-0.5 rounded-full font-mono-num text-[10px] font-bold bg-[#FFCB05] text-[#102840]">{{ c.active_count }}</span>
+                    <td class="py-2 font-semibold stanco-text-primary truncate max-w-[140px]">{{ c.name }}</td>
+                    <td class="py-2 stanco-text-secondary truncate max-w-[110px]">{{ c.location }}</td>
+                    <td class="py-2 stanco-text-secondary hidden sm:table-cell truncate max-w-[140px]">{{ c.designation }}</td>
+                    <td class="py-2 text-right">
+                      <span class="px-2 py-0.5 rounded-full font-mono-num text-[10px] font-bold bg-[#FECE00] text-[#042B61]">{{ c.current_requirement }}</span>
                     </td>
                   </tr>
                   {% endfor %}
@@ -177,115 +157,109 @@
             </div>
           </div>
         </div>
-
-        <!-- 2. Floating Staffing Growth Index Card -->
-        <div class="lg:col-span-3">
-          <div class="rounded-2xl glass-metric-card border stanco-border shadow-xl p-4 animate-float">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold stanco-text-primary">Staffing Growth Index</span>
-              <span class="text-xs font-bold text-[#FFCB05]">&#8599;</span>
-            </div>
-            <svg viewBox="0 0 180 76" class="w-full h-20">
-              <defs>
-                <linearGradient id="stancoGrowthGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#FFCB05" />
-                  <stop offset="100%" stop-color="#16A34A" />
-                </linearGradient>
-              </defs>
-              <path d="M8 66 Q 32 34, 52 50 T 98 34 T 142 22 L 166 10" fill="none" stroke="url(#stancoGrowthGrad)" stroke-width="4" stroke-linecap="round" />
-              <circle cx="166" cy="10" r="5" fill="#FFCB05" class="animate-pulse" />
-            </svg>
-            <div class="flex items-center justify-between text-[11px] stanco-text-secondary mt-1">
-              <span>Active Clients: <strong class="stanco-text-primary font-mono-num">{{ live_kpis.active_clients }}</strong></span>
-              <span class="text-[#16A34A] font-bold">Live Velocity</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. Floating Career Progression / Deployment Pipeline Card -->
-        <div id="career-pathways" class="scroll-mt-24 lg:col-span-3">
-          <div class="rounded-2xl glass-metric-card border stanco-border shadow-xl p-4 animate-float-delayed">
-            <div class="flex items-center justify-between mb-2.5">
-              <span class="text-xs font-bold stanco-text-primary">Workforce Progression</span>
-              <span class="text-xs font-bold text-[#FFCB05] animate-chevron">&raquo;</span>
-            </div>
-            <div class="grid grid-cols-4 gap-1.5 items-end h-20 pt-2">
-              <div class="flex flex-col items-center gap-1">
-                <div class="w-6 h-6 rounded-full stanco-navy-bg text-[#FFCB05] text-[10px] font-bold flex items-center justify-center">1</div>
-                <div class="w-full h-6 rounded-t-md bg-[#FFCB05]/40"></div>
-                <span class="text-[9px] font-semibold stanco-text-secondary">Source</span>
-              </div>
-              <div class="flex flex-col items-center gap-1">
-                <div class="w-6 h-6 rounded-full stanco-navy-bg text-[#FFCB05] text-[10px] font-bold flex items-center justify-center">2</div>
-                <div class="w-full h-9 rounded-t-md bg-[#FFCB05]/65"></div>
-                <span class="text-[9px] font-semibold stanco-text-secondary">Screen</span>
-              </div>
-              <div class="flex flex-col items-center gap-1">
-                <div class="w-6 h-6 rounded-full stanco-navy-bg text-[#FFCB05] text-[10px] font-bold flex items-center justify-center">3</div>
-                <div class="w-full h-12 rounded-t-md bg-[#FFCB05]/85"></div>
-                <span class="text-[9px] font-semibold stanco-text-secondary">Select</span>
-              </div>
-              <div class="flex flex-col items-center gap-1">
-                <div class="w-6 h-6 rounded-full bg-[#16A34A] text-white text-[10px] font-bold flex items-center justify-center">&#10003;</div>
-                <div class="w-full h-14 rounded-t-md bg-[#FFCB05]"></div>
-                <span class="text-[9px] font-bold stanco-text-primary">Deploy</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
       </div>
-    </section>
-  </div>
+    </div>
+  </section>
 
-  <!-- Core Operational Modules -->
-  <section id="features" class="scroll-mt-20 py-14 stanco-surface">
+  <!-- Our Approach (Official stancosolutions.com 4-Step Numbered Process) -->
+  <section id="approach" class="scroll-mt-20 py-14 stanco-surface border-b stanco-border">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-widest text-[#D97706]">GENERAL STAFFING COMMAND CENTER</div>
-          <h2 class="text-2xl font-bold stanco-text-primary mt-1">Built for Fast, Accountable Staffing Teams</h2>
+          <div class="text-xs font-bold uppercase tracking-widest text-[#042B61] dark:text-[#FECE00] font-heading">OUR APPROACH</div>
+          <h2 class="text-2xl sm:text-3xl font-bold stanco-text-primary mt-1 font-heading">Elevating Your Hiring Experience</h2>
         </div>
         {% if request.user.is_authenticated %}
-        <a href="{% url 'dashboards:home' %}" class="px-4 py-2 rounded-lg btn-stanco-gold text-xs font-bold">Open Workspace &rarr;</a>
+        <a href="{% url 'dashboards:home' %}" class="px-5 py-2.5 rounded-[7px] bg-[#042B61] hover:bg-[#031E45] text-white text-xs font-bold uppercase tracking-wider">Open Workspace &rarr;</a>
         {% else %}
-        <a href="{% url 'accounts:login' %}" class="px-4 py-2 rounded-lg btn-stanco-gold text-xs font-bold">Sign In to Workspace &rarr;</a>
+        <a href="{% url 'accounts:login' %}" class="px-5 py-2.5 rounded-[7px] bg-[#042B61] hover:bg-[#031E45] text-white text-xs font-bold uppercase tracking-wider">Sign In &rarr;</a>
         {% endif %}
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div class="p-5 rounded-xl stanco-elevated border stanco-border hover:border-[#FFCB05] transition">
-          <div class="w-9 h-9 rounded-lg stanco-navy-bg text-[#FFCB05] flex items-center justify-center font-bold text-xs mb-3.5">01</div>
-          <h3 class="text-sm font-bold stanco-text-primary">Client Master Database</h3>
-          <p class="text-xs stanco-text-secondary mt-1.5 leading-relaxed">Track Client Name, Industry, Location, Active Count, Current Requirements, Designation, Salary, and Status with Manager-to-Employee alignment.</p>
+        <div class="p-6 rounded-xl stanco-elevated border stanco-border hover:border-[#FECE00] transition">
+          <div class="text-2xl font-extrabold font-heading text-[#042B61] dark:text-[#FECE00] mb-2">01</div>
+          <h3 class="text-sm font-bold stanco-text-primary font-heading">Client Master Alignment</h3>
+          <p class="text-xs stanco-text-secondary mt-1.5 leading-relaxed">Capture client locations, active headcounts, salary bands, and employee benefits with manager-to-team visibility.</p>
         </div>
-
-        <div class="p-5 rounded-xl stanco-elevated border stanco-border hover:border-[#FFCB05] transition">
-          <div class="w-9 h-9 rounded-lg stanco-navy-bg text-[#FFCB05] flex items-center justify-center font-bold text-xs mb-3.5">02</div>
-          <h3 class="text-sm font-bold stanco-text-primary">Weekly Hiring Review</h3>
-          <p class="text-xs stanco-text-secondary mt-1.5 leading-relaxed">Monitor Total Requirement, CVs Sourced, Interviews, Selected, Joined, and Balance Requirement per recruiter in real time.</p>
+        <div class="p-6 rounded-xl stanco-elevated border stanco-border hover:border-[#FECE00] transition">
+          <div class="text-2xl font-extrabold font-heading text-[#042B61] dark:text-[#FECE00] mb-2">02</div>
+          <h3 class="text-sm font-bold stanco-text-primary font-heading">Multi-Channel Sourcing</h3>
+          <p class="text-xs stanco-text-secondary mt-1.5 leading-relaxed">Coordinate direct sourcing, referrals, job portals, and onboarded vendors across all active job requirements.</p>
         </div>
-
-        <div class="p-5 rounded-xl stanco-elevated border stanco-border hover:border-[#FFCB05] transition">
-          <div class="w-9 h-9 rounded-lg stanco-navy-bg text-[#FFCB05] flex items-center justify-center font-bold text-xs mb-3.5">03</div>
-          <h3 class="text-sm font-bold stanco-text-primary">Daily Reports &amp; Verification</h3>
-          <p class="text-xs stanco-text-secondary mt-1.5 leading-relaxed">Recruiters log daily candidate interviews with source/vendor details and submit directly to their Manager's Pending Verification queue.</p>
+        <div class="p-6 rounded-xl stanco-elevated border stanco-border hover:border-[#FECE00] transition">
+          <div class="text-2xl font-extrabold font-heading text-[#042B61] dark:text-[#FECE00] mb-2">03</div>
+          <h3 class="text-sm font-bold stanco-text-primary font-heading">Daily Report Verification</h3>
+          <p class="text-xs stanco-text-secondary mt-1.5 leading-relaxed">Recruiters log daily candidate pipelines and submit straight to their Manager's verification queue with full audit history.</p>
         </div>
-
-        <div class="p-5 rounded-xl stanco-elevated border stanco-border hover:border-[#FFCB05] transition">
-          <div class="w-9 h-9 rounded-lg stanco-navy-bg text-[#FFCB05] flex items-center justify-center font-bold text-xs mb-3.5">04</div>
-          <h3 class="text-sm font-bold stanco-text-primary">Super Admin Governance</h3>
-          <p class="text-xs stanco-text-secondary mt-1.5 leading-relaxed">Track Daily Joining Count, Interview Count, Total CV, Team-Wise Selections, and assign reporting lines across General Staffing teams.</p>
+        <div class="p-6 rounded-xl stanco-elevated border stanco-border hover:border-[#FECE00] transition">
+          <div class="text-2xl font-extrabold font-heading text-[#042B61] dark:text-[#FECE00] mb-2">04</div>
+          <h3 class="text-sm font-bold stanco-text-primary font-heading">Tech-Enabled &amp; Data Driven</h3>
+          <p class="text-xs stanco-text-secondary mt-1.5 leading-relaxed">Real-time Weekly Hiring Reviews and Stanco Business Head dashboards across daily, weekly, monthly, and all-time horizons.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Footer -->
-  <footer class="py-10 border-t stanco-border mt-auto">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-      {% include "components/stanco_logo.html" %}
-      <p class="text-xs stanco-text-secondary">&copy; 2026 STANCO Solutions &middot; General Staffing Management</p>
+  <!-- Services Strip -->
+  <section id="features" class="scroll-mt-20 py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-8">
+        <div class="text-xs font-bold uppercase tracking-widest text-[#042B61] dark:text-[#FECE00] font-heading">OUR SERVICES</div>
+        <h2 class="text-2xl font-bold stanco-text-primary mt-1 font-heading">Tailored General Staffing Solutions</h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="p-5 rounded-xl stanco-surface border stanco-border shadow-xs">
+          <h3 class="text-sm font-bold stanco-text-primary font-heading">Flexi &amp; General Staffing</h3>
+          <p class="text-xs stanco-text-secondary mt-1.5">Scalable workforce deployment for automotive, electronics, FMCG, and manufacturing plants.</p>
+        </div>
+        <div class="p-5 rounded-xl stanco-surface border stanco-border shadow-xs">
+          <h3 class="text-sm font-bold stanco-text-primary font-heading">NAPS &amp; Trainee Programs</h3>
+          <p class="text-xs stanco-text-secondary mt-1.5">Structured apprenticeship and production trainee hiring pipelines across industrial hubs.</p>
+        </div>
+        <div class="p-5 rounded-xl stanco-surface border stanco-border shadow-xs">
+          <h3 class="text-sm font-bold stanco-text-primary font-heading">Permanent &amp; Volume Hiring</h3>
+          <p class="text-xs stanco-text-secondary mt-1.5">Dedicated recruiters and vendor partners delivering rapid turnaround on high-volume openings.</p>
+        </div>
+        <div class="p-5 rounded-xl stanco-surface border stanco-border shadow-xs">
+          <h3 class="text-sm font-bold stanco-text-primary font-heading">Managed Operations Review</h3>
+          <p class="text-xs stanco-text-secondary mt-1.5">Role-scoped dashboards for Super Admins, Stanco Business Heads, Managers, and Recruiters.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Official Midnight Navy Footer (#121B2E with #FECE00 Gold Underlines) -->
+  <footer class="bg-[#121B2E] text-slate-300 mt-auto border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="space-y-3">
+        {% include "components/stanco_logo.html" with force_light=True %}
+        <div class="w-14 h-0.5 bg-[#FECE00]"></div>
+        <p class="text-xs text-slate-400 leading-relaxed max-w-xs">
+          Empowering Careers, Enabling Success. Enterprise General Staffing Management platform by STANCO Solutions.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="text-sm font-bold text-white font-heading pb-1.5 inline-block border-b-2 border-[#FECE00]">Quick Links</h4>
+        <ul class="mt-3 space-y-2 text-xs">
+          <li><a href="#features" class="hover:text-[#FECE00] transition">Services</a></li>
+          <li><a href="#approach" class="hover:text-[#FECE00] transition">Our Approach</a></li>
+          <li><a href="#client-master-card" class="hover:text-[#FECE00] transition">Client Master</a></li>
+          <li><a href="{% url 'accounts:login' %}" class="hover:text-[#FECE00] transition">Workspace Sign In</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-sm font-bold text-white font-heading pb-1.5 inline-block border-b-2 border-[#FECE00]">Contact</h4>
+        <div class="mt-3 space-y-1.5 text-xs text-slate-400">
+          <p>Cavinville, 12, Cenotaph Road, Rathna Nagar, Alwarpet, Chennai - 600 018</p>
+          <p class="text-slate-300 font-medium">sales@stancosolutions.com</p>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-white/10 py-4 text-center text-xs text-slate-400">
+      &copy; 2026 STANCO Solutions. All Rights Reserved.
     </div>
   </footer>
 </body>

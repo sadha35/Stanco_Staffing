@@ -1,29 +1,29 @@
-{# Reusable STANCO | GENERAL STAFFING MANAGEMENT SVG Lockup (clean, no sub-caption) #}
+{# Official STANCO Stacked Logo Lockup matching stancosolutions.com (Golden-Yellow #FECE00 3-person wave + crisp Serif STANCO wordmark) #}
 <div class="inline-flex items-center gap-2.5 select-none">
   <div class="flex flex-col items-center">
     <svg width="48" height="22" viewBox="0 0 84 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <circle cx="20" cy="11" r="4.5" fill="#FFCB05" />
-      <circle cx="42" cy="6" r="5" fill="#FFCB05" />
-      <circle cx="64" cy="11" r="4.5" fill="#FFCB05" />
-      <path d="M6 21C10 27 16 29 20 29C25 29 28 23 32 19C35 16 38 14 42 14C46 14 49 16 52 19C56 23 59 29 64 29C68 29 74 27 78 21"
-            stroke="#FFCB05" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="20" cy="12" r="4.5" fill="#FECE00" />
+      <circle cx="42" cy="6" r="5" fill="#FECE00" />
+      <circle cx="64" cy="12" r="4.5" fill="#FECE00" />
+      <path d="M8 22C12 27 16 29 20 29C25 29 28 23 32 19C35 16 38 14 42 14C46 14 49 16 52 19C56 23 59 29 64 29C68 29 72 27 76 22"
+            stroke="#FECE00" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
-    <span class="text-[13px] font-black tracking-[0.12em] leading-none -mt-0.5"
-          style="color: {% if force_light %}#FFFFFF{% else %}var(--logo-primary){% endif %};">
+    <span class="text-[15px] font-bold tracking-[0.14em] leading-none -mt-0.5"
+          style="font-family: Georgia, 'Times New Roman', serif; color: {% if force_light %}#FFFFFF{% else %}var(--logo-primary){% endif %};">
       STANCO
     </span>
   </div>
   {% if not compact %}
-  <div class="h-8 w-px opacity-30" style="background-color: {% if force_light %}#FFFFFF{% else %}var(--logo-primary){% endif %};"></div>
+  <div class="h-8 w-px opacity-25" style="background-color: {% if force_light %}#FFFFFF{% else %}var(--logo-primary){% endif %};"></div>
   <div class="leading-[1.12]">
-    <div class="text-[10px] font-extrabold tracking-wider" style="color: {% if force_light %}#FFFFFF{% else %}var(--logo-primary){% endif %};">
-      GENERAL
+    <div class="text-[10px] font-bold tracking-wider uppercase" style="color: {% if force_light %}#FFFFFF{% else %}var(--logo-primary){% endif %};">
+      General
     </div>
-    <div class="text-[11px] font-black tracking-wider text-[#FFCB05]">
-      STAFFING
+    <div class="text-[11px] font-extrabold tracking-wider uppercase text-[#FECE00]">
+      Staffing
     </div>
-    <div class="text-[9.5px] font-bold tracking-wider" style="color: {% if force_light %}#E2E8F0{% else %}var(--logo-primary){% endif %};">
-      MANAGEMENT
+    <div class="text-[9.5px] font-semibold tracking-wider uppercase" style="color: {% if force_light %}#E2E8F0{% else %}var(--logo-primary){% endif %};">
+      Management
     </div>
   </div>
   {% endif %}
