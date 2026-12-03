@@ -63,6 +63,7 @@ def client_master_list(request):
 
     # Locations list before filtering by location
     available_locations = sorted(set(qs.values_list("location", flat=True)))
+    available_industries = sorted(set(base_qs.values_list("industry", flat=True)))
 
     if q:
         qs = qs.filter(
@@ -95,7 +96,7 @@ def client_master_list(request):
         "total_clients": base_qs.count(),
         "total_active_headcount": agg["total_active_headcount"] or 0,
         "total_open_requirements": agg["total_open_requirements"] or 0,
-        "industries": Client.Industry.choices,
+        "industries": [(i, i) for i in available_industries] if available_industries else Client.Industry.choices,
         "statuses": Client.Status.choices,
         "available_locations": available_locations,
         "filters": {
@@ -292,7 +293,7 @@ def client_new_page(request):
         "clients/client_new.html",
         {
             "manager": manager,
-            "industries": Client.Industry.choices,
+            "industries": [(i, i) for i in available_industries] if available_industries else Client.Industry.choices,
             "statuses": Client.Status.choices,
         },
     )
