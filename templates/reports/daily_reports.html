@@ -1,25 +1,28 @@
 {% extends "base.html" %}
 
 {% block title %}Daily Reports | STANCO Solutions{% endblock %}
-{% block page_heading %}Daily Reports & Verification{% endblock %}
+{% block page_heading %}{% if request.user.is_business_head %}Daily Reports{% else %}Daily Reports & Verification{% endif %}{% endblock %}
 
 {% block content %}
 <div class="space-y-5">
 
-  <!-- Header Banner & Daily KPI Row (Daily Joining Count, Interview Count, Total CV) -->
+  <!-- Header Banner & Daily KPI Row -->
   <div class="rounded-xl stanco-surface border stanco-border shadow-xs overflow-hidden">
     <div class="stanco-navy-bg px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-white">
       <div>
         <div class="text-[10px] font-semibold uppercase tracking-widest text-[#FFCB05]">STANCO SOLUTIONS &middot; DAILY REPORTS</div>
-        <h2 class="text-base sm:text-lg font-bold mt-0.5">Daily Report Verification &amp; Summary</h2>
+        <h2 class="text-base sm:text-lg font-bold mt-0.5">
+          {% if request.user.is_business_head %}Daily Reports Summary{% else %}Daily Report Verification &amp; Summary{% endif %}
+        </h2>
       </div>
+      {% if not request.user.is_business_head %}
       <span class="px-3 py-1 rounded-full bg-[#FFCB05] text-[#102840] text-xs font-bold">
         {{ summary.pending }} Pending Verification
       </span>
+      {% endif %}
     </div>
 
-    <!-- Primary Daily Metrics: Daily Joining Count, Interview Count, Total CV + Verification Counts -->
-    <div class="p-4 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+    <div class="p-4 grid grid-cols-2 {% if request.user.is_business_head %}md:grid-cols-3{% else %}md:grid-cols-3 xl:grid-cols-6{% endif %} gap-3">
       <div class="p-3.5 rounded-xl stanco-elevated border stanco-border">
         <div class="text-[11px] font-semibold stanco-text-secondary">Daily Joining Count</div>
         <div class="mt-1 text-2xl font-bold font-mono-num text-[#16A34A]">{{ summary.daily_joining }}</div>
@@ -32,6 +35,7 @@
         <div class="text-[11px] font-semibold stanco-text-secondary">Total CV</div>
         <div class="mt-1 text-2xl font-bold font-mono-num stanco-text-primary">{{ summary.total_cvs }}</div>
       </div>
+      {% if not request.user.is_business_head %}
       <div class="p-3.5 rounded-xl stanco-elevated border stanco-border">
         <div class="text-[11px] font-semibold stanco-text-secondary">Pending Verification</div>
         <div class="mt-1 text-2xl font-bold font-mono-num text-[#D97706]">{{ summary.pending }}</div>
@@ -44,10 +48,12 @@
         <div class="text-[11px] font-semibold stanco-text-secondary">Returned</div>
         <div class="mt-1 text-2xl font-bold font-mono-num text-[#DC2626]">{{ summary.returned }}</div>
       </div>
+      {% endif %}
     </div>
   </div>
 
-  <!-- Pending Verification Action Queue -->
+  <!-- Pending Verification Action Queue (Managers & Super Admin only; hidden for Business Head) -->
+  {% if not request.user.is_business_head %}
   <div class="rounded-xl stanco-surface border stanco-border shadow-xs overflow-hidden">
     <div class="px-5 py-3.5 border-b stanco-border flex items-center justify-between">
       <div>
@@ -98,17 +104,20 @@
       {% endfor %}
     </div>
   </div>
+  {% endif %}
 
   <!-- Complete Daily Reports Table -->
   <div class="rounded-xl stanco-surface border stanco-border shadow-xs overflow-hidden">
     <div class="px-5 py-3.5 border-b stanco-border flex flex-wrap items-center justify-between gap-3">
       <h3 class="text-sm font-semibold stanco-text-primary">All Daily Reports History</h3>
+      {% if not request.user.is_business_head %}
       <div class="flex flex-wrap items-center gap-1.5 text-xs">
         <a href="{% url 'reports:daily_reports' %}" class="px-3 py-1 rounded-lg font-medium {% if not status_filter %}btn-stanco-gold{% else %}stanco-elevated border stanco-border{% endif %}">All</a>
         <a href="?status=PENDING" class="px-3 py-1 rounded-lg font-medium {% if status_filter == 'PENDING' %}btn-stanco-gold{% else %}stanco-elevated border stanco-border{% endif %}">Pending</a>
         <a href="?status=APPROVED" class="px-3 py-1 rounded-lg font-medium {% if status_filter == 'APPROVED' %}btn-stanco-gold{% else %}stanco-elevated border stanco-border{% endif %}">Approved</a>
         <a href="?status=RETURNED" class="px-3 py-1 rounded-lg font-medium {% if status_filter == 'RETURNED' %}btn-stanco-gold{% else %}stanco-elevated border stanco-border{% endif %}">Returned</a>
       </div>
+      {% endif %}
     </div>
 
     <div class="overflow-x-auto">
@@ -120,9 +129,11 @@
             <th class="px-3 py-2.5 text-right font-semibold">Total CV</th>
             <th class="px-3 py-2.5 text-right font-semibold">Interviews</th>
             <th class="px-3 py-2.5 text-right font-semibold">Selected</th>
-            <th class="px-3 py-2.5 text-right font-semibold">Daily Joining</th>
+            <th class="px-4 py-2.5 text-right font-semibold">Daily Joining</th>
+            {% if not request.user.is_business_head %}
             <th class="px-3 py-2.5 text-left font-semibold">Status</th>
             <th class="px-4 py-2.5 text-left font-semibold">Manager Remarks</th>
+            {% endif %}
           </tr>
         </thead>
         <tbody class="divide-y stanco-border">
@@ -133,7 +144,8 @@
             <td class="px-3 py-2.5 text-right font-mono-num font-semibold stanco-text-primary">{{ r.total_sourced }}</td>
             <td class="px-3 py-2.5 text-right font-mono-num text-[#0284C7] font-semibold">{{ r.interviews_scheduled }}</td>
             <td class="px-3 py-2.5 text-right font-mono-num stanco-text-primary">{{ r.selected }}</td>
-            <td class="px-3 py-2.5 text-right font-mono-num font-semibold text-[#16A34A]">{{ r.joined }}</td>
+            <td class="px-4 py-2.5 text-right font-mono-num font-semibold text-[#16A34A]">{{ r.joined }}</td>
+            {% if not request.user.is_business_head %}
             <td class="px-3 py-2.5">
               <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold
                 {% if r.status == 'APPROVED' %}badge-active
@@ -144,10 +156,11 @@
               </span>
             </td>
             <td class="px-4 py-2.5 text-xs stanco-text-secondary">{{ r.manager_remarks|default:"—" }}</td>
+            {% endif %}
           </tr>
           {% empty %}
           <tr>
-            <td colspan="8" class="px-5 py-7 text-center text-sm stanco-text-secondary">No reports found for this filter.</td>
+            <td colspan="{% if request.user.is_business_head %}6{% else %}8{% endif %}" class="px-5 py-7 text-center text-sm stanco-text-secondary">No reports found for this filter.</td>
           </tr>
           {% endfor %}
         </tbody>

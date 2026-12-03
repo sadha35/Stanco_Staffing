@@ -259,8 +259,18 @@ def test_business_head_login_dashboard_and_overall_user_edit_delete(client):
         "Active Job Requirements",
         "New Client Master",
         "Users &amp; Manager Assignment",
+        "Pending to Join",
+        "Employee-Wise Performance",
+        "Recent Candidates",
     ]:
         assert forbidden not in html
+
+    # Business Head Daily Reports hides Pending Queue, Status, and Manager Remarks
+    bh_reports = client.get(reverse("reports:daily_reports"))
+    assert bh_reports.status_code == 200
+    bh_rep_html = bh_reports.content.decode()
+    assert "Pending Daily Report Verification Queue" not in bh_rep_html
+    assert "Manager Remarks" not in bh_rep_html
 
     # Business Head cannot access Super Admin Users page
     assert client.get(reverse("accounts:user_management")).status_code == 302

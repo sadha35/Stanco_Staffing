@@ -88,7 +88,6 @@ def business_head_dashboard(request):
         {"label": "Interview Scheduled", "value": interviews_scheduled, "accent": "indigo"},
         {"label": "Selected", "value": selected_count, "accent": "violet"},
         {"label": "Joining Count", "value": joined_count, "accent": "emerald"},
-        {"label": "Pending to Join", "value": pending_to_join, "accent": "amber"},
         {"label": "Balance Requirement", "value": balance_requirement, "accent": "rose"},
     ]
 
