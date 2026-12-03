@@ -52,8 +52,19 @@ REAL_CLIENTS = [
 class Command(BaseCommand):
     help = "Wipe all testing/demo data and load real active Stanco Solutions Clients, Team Members, and Vendors."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--if-empty",
+            action="store_true",
+            help="Only seed data when no clients or users exist yet (safe for production redeploys).",
+        )
+
     @transaction.atomic
     def handle(self, *args, **options):
+        if options.get("if_empty") and User.objects.exists() and Client.objects.exists():
+            self.stdout.write(self.style.NOTICE("Database already populated; skipping live Stanco seed."))
+            return
+
         # 1. Wipe all testing operational & master records
         ReportApproval.objects.all().delete()
         DailyReport.objects.all().delete()

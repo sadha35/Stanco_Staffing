@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: stanco-general-staffing
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT"
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com,https://*.sharepoint.com"
+      - key: ALLOW_SHAREPOINT_EMBED
+        value: "True"
+      - key: TIME_ZONE
+        value: "Asia/Kolkata"
