@@ -1,0 +1,162 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%; /* #F8FAFC */
+    --foreground: 222 47% 11%; /* #0F172A */
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 210 60% 16%; /* #102840 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 95%;
+    --secondary-foreground: 210 60% 16%;
+    --muted: 214 32% 94%;
+    --muted-foreground: 215 16% 44%;
+    --accent: 48 100% 51%; /* #FFCB05 */
+    --accent-foreground: 210 60% 16%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 25% 89%;
+    --input: 214 25% 86%;
+    --ring: 48 100% 51%;
+    --sidebar: 210 60% 16%; /* #102840 */
+    --sidebar-foreground: 210 40% 96%;
+    --sidebar-border: 210 44% 24%;
+    --radius: 0.75rem;
+  }
+
+  [data-theme="dark"],
+  .dark {
+    --background: 210 61% 10%; /* #0A1929 */
+    --foreground: 210 40% 96%;
+    --card: 210 60% 16%; /* #102840 */
+    --card-foreground: 210 40% 96%;
+    --popover: 215 33% 17%; /* #1E293B */
+    --popover-foreground: 210 40% 96%;
+    --primary: 48 100% 51%; /* #FFCB05 */
+    --primary-foreground: 210 60% 16%;
+    --secondary: 215 33% 17%; /* #1E293B */
+    --secondary-foreground: 210 40% 96%;
+    --muted: 215 33% 17%;
+    --muted-foreground: 215 20% 66%;
+    --accent: 48 100% 51%;
+    --accent-foreground: 210 60% 16%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 210 29% 24%; /* #2C3E50 */
+    --input: 210 29% 27%;
+    --ring: 48 100% 51%;
+    --sidebar: 210 60% 13%;
+    --sidebar-foreground: 210 40% 96%;
+    --sidebar-border: 210 29% 24%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+body {
+    @apply bg-background text-foreground font-sans antialiased selection:bg-[#FFCB05]/30 selection:text-[#102840] dark:selection:text-[#FFF9DB] overflow-x-hidden;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading tracking-tight;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom dropdown alignment (fixes Josefin Sans vertical metric offset in Chromium) */
+.stanco-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Global STANCO Brand Gradients for solid Navy (#102840), Gold (#FFCB05), Table Headers & Light Card Surfaces */
+@layer utilities {
+  .bg-\[\#102840\],
+  .bg-stanco-navy {
+    background-image: linear-gradient(120deg, #0d2238 0%, #102840 52%, #1b4368 88%, #23507a 100%) !important;
+  }
+
+  thead.bg-\[\#102840\],
+  thead.bg-stanco-navy {
+    background-image: linear-gradient(110deg, #0c1f33 0%, #102840 58%, #1d466d 88%, #2a557c 100%) !important;
+  }
+
+  .bg-\[\#FFCB05\],
+  .bg-stanco-gold,
+  .dark .dark\:bg-\[\#FFCB05\] {
+    background-image: linear-gradient(135deg, #ffcb05 0%, #ffd83d 55%, #f59e0b 100%) !important;
+  }
+
+  /* Soft airy STANCO light-gradient wash across all light viewcards & elevated cards (never overriding dark/white-text banners) */
+  .shadow-card:not(.text-white):not(.bg-\[\#102840\]):not(.bg-stanco-navy):not(.bg-gradient-to-r):not(.bg-gradient-to-br),
+  .rounded-2xl.shadow-sm:not(.text-white):not(.bg-\[\#102840\]):not(.bg-stanco-navy):not(.bg-gradient-to-r):not(.bg-gradient-to-br),
+  .rounded-xl.shadow-sm:not(.text-white):not(.bg-\[\#102840\]):not(.bg-stanco-navy):not(.bg-gradient-to-r):not(.bg-gradient-to-br),
+  .stanco-light-card {
+    background-image: linear-gradient(
+      125deg,
+      rgba(16, 40, 64, 0.08) 0%,
+      rgba(255, 203, 5, 0.065) 42%,
+      rgba(255, 255, 255, 0.98) 88%,
+      #ffffff 100%
+    );
+  }
+
+  .dark .shadow-card:not(.text-white):not(.bg-\[\#102840\]):not(.bg-stanco-navy):not(.bg-gradient-to-r):not(.bg-gradient-to-br),
+  .dark .rounded-2xl.shadow-sm:not(.text-white):not(.bg-\[\#102840\]):not(.bg-stanco-navy):not(.bg-gradient-to-r):not(.bg-gradient-to-br),
+  .dark .rounded-xl.shadow-sm:not(.text-white):not(.bg-\[\#102840\]):not(.bg-stanco-navy):not(.bg-gradient-to-r):not(.bg-gradient-to-br),
+  .dark .stanco-light-card {
+    background-image: linear-gradient(
+      125deg,
+      rgba(255, 203, 5, 0.09) 0%,
+      rgba(16, 40, 64, 0.72) 48%,
+      rgba(11, 29, 48, 0.96) 100%
+    );
+  }
+}

@@ -1,7 +1,0 @@
-Django>=5.1,<5.2
-gunicorn>=23.0,<24.0
-python-decouple>=3.8,<4.0
-dj-database-url>=2.2,<3.0
-django-axes>=7.0,<8.0
-whitenoise>=6.8,<7.0
-tzdata>=2024.2

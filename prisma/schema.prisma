@@ -1,0 +1,831 @@
+// STANCO General Staffing Management — Primary SQLite Development & Local Schema
+// Multi-tenant SaaS PostgreSQL 16 schema is maintained in prisma/schema.postgresql.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  domain    String   @default("")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users               User[]
+  managers            Manager[]
+  teams               Team[]
+  teamMembers         TeamMember[]
+  clients             Client[]
+  jobRequirements     JobRequirement[]
+  vendors             Vendor[]
+  candidates          Candidate[]
+  candidateAttachments CandidateAttachment[]
+  interviews          Interview[]
+  dailyReports        DailyReport[]
+  recruitmentTargets  RecruitmentTarget[]
+  notifications        Notification[]
+  auditLogs            AuditLog[]
+  statusHistories      CandidateStatusHistory[]
+  clientAssignments    ClientTeamMemberAssignment[]
+  directoryEntries     DirectoryEntry[]
+  importBatches        ImportBatch[]
+  referralConfigs      ReferralConfig[]
+  incentiveConfigs     IncentiveConfig[]
+  internalReferrals    InternalReferral[]
+  vendorApprovals         VendorApprovalHistory[]
+  reassignmentRequests    CandidateReassignmentRequest[]
+  jobRecruiterAssignments JobRecruiterAssignment[]
+  clientVendorAssignments ClientVendorAssignment[]
+  jobVendorAssignments    JobVendorAssignment[]
+  featurePermissions      FeaturePermission[]
+  reportingConfigs        ReportingConfig[]
+  directoryActivities     DirectoryActivityHistory[]
+
+  @@map("organizations")
+}
+
+model User {
+  id             String   @id @default(uuid())
+  organizationId String
+  email          String   @unique
+  passwordHash   String
+  fullName       String
+  phone          String   @default("")
+  role           String   @default("RECRUITER") // SUPER_ADMIN | BUSINESS_HEAD | MANAGER | RECRUITER
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization        Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  managerProfile      Manager?
+  recruiterProfile    TeamMember?
+  ledTeams            Team[]                @relation("TeamLeadUser")
+  uploadedAttachments CandidateAttachment[] @relation("UploadedAttachments")
+  reportActions       ReportApproval[]      @relation("ReportActor")
+  notifications       Notification[]               @relation("NotificationRecipient")
+  auditLogs           AuditLog[]                   @relation("AuditActor")
+  statusChanges       CandidateStatusHistory[]     @relation("StatusChangedBy")
+  clientAssignments   ClientTeamMemberAssignment[] @relation("ClientAssignedBy")
+  directoryCreated    DirectoryEntry[]             @relation("DirectoryCreatedBy")
+  directoryUpdated    DirectoryEntry[]             @relation("DirectoryUpdatedBy")
+  importBatches       ImportBatch[]                @relation("ImportUploadedBy")
+  referralConfigs     ReferralConfig[]             @relation("ReferralConfigUpdatedBy")
+  incentiveConfigs    IncentiveConfig[]            @relation("IncentiveConfigUpdatedBy")
+  sourcedCandidates   Candidate[]                  @relation("CandidateSourcedByUser")
+  submittedVendors    Vendor[]                     @relation("VendorSubmittedBy")
+  reviewedVendors     Vendor[]                     @relation("VendorReviewedBy")
+  vendorApprovalActs  VendorApprovalHistory[]      @relation("VendorApprovalActor")
+  reassignmentsAsked       CandidateReassignmentRequest[] @relation("ReassignmentRequestedBy")
+  reassignmentsReview      CandidateReassignmentRequest[] @relation("ReassignmentReviewedBy")
+  jobRecruiterAssigned     JobRecruiterAssignment[]       @relation("JobRecruiterAssignedBy")
+  clientVendorAssigned     ClientVendorAssignment[]       @relation("ClientVendorAssignedBy")
+  jobVendorAssigned        JobVendorAssignment[]          @relation("JobVendorAssignedBy")
+  reviewedReports          DailyReport[]                  @relation("DailyReportReviewedBy")
+  featurePermissions       FeaturePermission[]            @relation("FeaturePermissionUser")
+  updatedPermissions       FeaturePermission[]            @relation("FeaturePermissionUpdatedBy")
+  updatedReportingConfigs  ReportingConfig[]              @relation("ReportingConfigUpdatedBy")
+  directoryActivities      DirectoryActivityHistory[]     @relation("DirectoryActivityActor")
+
+  @@index([organizationId, role])
+  @@map("users")
+}
+
+model Manager {
+  id             String   @id @default(uuid())
+  organizationId String
+  userId         String   @unique
+  employeeCode   String   @unique
+  department     String   @default("General Staffing")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teams           Team[]
+  teamMembers     TeamMember[]
+  clients         Client[]
+  jobRequirements JobRequirement[]
+  dailyReports    DailyReport[]
+  assignedTargets RecruitmentTarget[]
+
+  @@index([organizationId])
+  @@map("managers")
+}
+
+model Team {
+  id             String   @id @default(uuid())
+  organizationId String
+  name           String
+  category       String   @default("GENERAL_STAFFING")
+  managerId      String
+  leadUserId     String?
+  leadRole       String   @default("MANAGER")
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  manager      Manager      @relation(fields: [managerId], references: [id])
+  leadUser     User?        @relation("TeamLeadUser", fields: [leadUserId], references: [id], onDelete: SetNull)
+  members      TeamMember[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("teams")
+}
+
+model TeamMember {
+  id             String   @id @default(uuid())
+  organizationId String
+  userId         String   @unique
+  managerId      String
+  teamId         String?
+  employeeCode   String   @unique
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization        Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user                User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  manager             Manager             @relation(fields: [managerId], references: [id])
+  team                Team?               @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  candidates          Candidate[]
+  scheduledInterviews Interview[]
+  dailyReports        DailyReport[]
+  targets             RecruitmentTarget[]
+  clientAssignments   ClientTeamMemberAssignment[]
+  jobAssignments      JobRecruiterAssignment[]
+  internalReferrals   InternalReferral[]
+
+  @@index([organizationId, managerId])
+  @@map("team_members")
+}
+
+model Client {
+  id                 String   @id @default(uuid())
+  organizationId     String
+  managerId          String?
+  vendorId           String?
+  name               String
+  industry           String   @default("Manufacturing")
+  location           String   @default("Chennai")
+  activeCount        Int      @default(0)
+  currentRequirement Int      @default(0)
+  designation        String   @default("Operations Executive")
+  salary             String   @default("₹16,000 - ₹22,000 / mo")
+  employeeBenefits   String   @default("GS")
+  status             String   @default("ACTIVE") // ACTIVE | ON_HOLD | URGENT_HIRING | CLOSED
+  contactPerson          String   @default("")
+  email                  String   @default("")
+  phone                  String   @default("")
+  commercialTerms        String   @default("")
+  attachmentFileName     String?
+  attachmentOriginalName String?
+  attachmentMimeType     String?
+  attachmentSizeBytes    Int?
+  createdAt              DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  manager         Manager?         @relation(fields: [managerId], references: [id], onDelete: SetNull)
+  vendor          Vendor?          @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  jobRequirements   JobRequirement[]
+  candidates        Candidate[]
+  interviews        Interview[]
+  teamAssignments   ClientTeamMemberAssignment[]
+  vendorAssignments ClientVendorAssignment[]
+
+  @@index([organizationId, managerId, status])
+  @@map("clients")
+}
+
+model JobRequirement {
+  id                String   @id @default(uuid())
+  organizationId    String
+  clientId          String
+  jobCode           String
+  title             String
+  description       String   @default("")
+  location          String
+  openings                 Int      @default(1)
+  department               String   @default("")
+  salary                   String   @default("")
+  employeeBenefits         String   @default("")
+  qualification            String   @default("")
+  experience               String   @default("")
+  deadline                 String?  // YYYY-MM-DD
+  priority                 String   @default("MEDIUM") // LOW | MEDIUM | HIGH | URGENT
+  status                   String   @default("OPEN") // OPEN | ON_HOLD | CLOSED
+  assignedManagerId        String?
+  jdAttachmentFileName     String?
+  jdAttachmentOriginalName String?
+  jdAttachmentMimeType     String?
+  jdAttachmentSizeBytes    Int?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  organization         Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  client               Client                   @relation(fields: [clientId], references: [id])
+  assignedManager      Manager?                 @relation(fields: [assignedManagerId], references: [id], onDelete: SetNull)
+  candidates           Candidate[]
+  interviews           Interview[]
+  recruiterAssignments JobRecruiterAssignment[]
+  vendorAssignments    JobVendorAssignment[]
+
+  @@unique([organizationId, jobCode])
+  @@index([organizationId, status, assignedManagerId])
+  @@map("job_requirements")
+}
+
+model Vendor {
+  id               String    @id @default(uuid())
+  organizationId   String
+  name             String
+  contactPerson    String    @default("")
+  phone            String    @default("")
+  email            String    @default("")
+  city             String    @default("")
+  address          String    @default("")
+  commercialTerms        String    @default("")
+  attachmentFileName     String?
+  attachmentOriginalName String?
+  attachmentMimeType     String?
+  attachmentSizeBytes    Int?
+  invoiceableDays        Int?
+  status           String    @default("ACTIVE") // ACTIVE | INACTIVE
+  approvalStatus   String    @default("APPROVED") // DRAFT | SUBMITTED | UNDER_REVIEW | APPROVED | REJECTED
+  submittedById    String?
+  reviewedById     String?
+  submittedAt      DateTime?
+  reviewedAt       DateTime?
+  rejectionRemarks String    @default("")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  organization    Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  submittedBy     User?                   @relation("VendorSubmittedBy", fields: [submittedById], references: [id], onDelete: SetNull)
+  reviewedBy      User?                   @relation("VendorReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  candidates      Candidate[]
+  clients           Client[]
+  approvalHistory   VendorApprovalHistory[]
+  clientAssignments ClientVendorAssignment[]
+  jobAssignments    JobVendorAssignment[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId, status, approvalStatus])
+  @@map("vendors")
+}
+
+model Candidate {
+  id               String   @id @default(uuid())
+  organizationId   String
+  candidateCode    String
+  fullName         String
+  mobile           String
+  alternateMobile  String   @default("")
+  email            String   @default("")
+  jobRequirementId String
+  clientId         String
+  workLocation     String   @default("")
+  experienceYears  Float    @default(0)
+  qualification    String   @default("")
+  department       String   @default("")
+  gender           String   @default("") // MALE | FEMALE | OTHER | ""
+  age              Int?
+  address          String   @default("")
+  sourceType                    String    @default("FIELD_SOURCING")
+  sourceDetail                  String    @default("")
+  vendorId                      String?
+  vendorInvoiceableDaysSnapshot Int?
+  recruiterId                   String
+  sourcedByUserId               String?
+  lifecycleStage                String    @default("SOURCED") // SOURCED | TO_BE_INTERVIEWED | INTERVIEWED | TO_BE_JOINED | JOINED | BILLED
+  status                        String    @default("SOURCED")
+  finalStatus                   String    @default("")
+  sourcingDate                  String    // YYYY-MM-DD
+  offeredAt                     DateTime?
+  joinedDate                    String?   // YYYY-MM-DD
+  billedAt                      DateTime?
+  invoiceRef                    String    @default("")
+  remarks                       String    @default("")
+  createdAt                     DateTime  @default(now())
+  updatedAt                     DateTime  @updatedAt
+
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  jobRequirement JobRequirement           @relation(fields: [jobRequirementId], references: [id])
+  client         Client                   @relation(fields: [clientId], references: [id])
+  vendor         Vendor?                  @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  recruiter      TeamMember               @relation(fields: [recruiterId], references: [id])
+  sourcedByUser  User?                    @relation("CandidateSourcedByUser", fields: [sourcedByUserId], references: [id], onDelete: SetNull)
+  attachments    CandidateAttachment[]
+  interviews     Interview[]
+  statusHistory  CandidateStatusHistory[]
+  internalReferral InternalReferral?
+  reassignmentRequests CandidateReassignmentRequest[]
+
+  @@unique([organizationId, candidateCode])
+  @@index([organizationId, mobile])
+  @@index([organizationId, recruiterId, sourcingDate])
+  @@index([organizationId, status, sourcingDate])
+  @@map("candidates")
+}
+
+model CandidateAttachment {
+  id             String   @id @default(uuid())
+  organizationId String
+  candidateId    String
+  storedFileName String
+  originalName   String
+  mimeType       String
+  sizeBytes      Int
+  uploadedById   String?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  candidate    Candidate    @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  uploadedBy   User?        @relation("UploadedAttachments", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, candidateId])
+  @@map("candidate_attachments")
+}
+
+model Interview {
+  id               String   @id @default(uuid())
+  organizationId   String
+  candidateId      String
+  clientId         String
+  jobRequirementId String
+  scheduledById    String
+  interviewAt      DateTime
+  mode             String   @default("IN_PERSON") // IN_PERSON | VIDEO | PHONE
+  location         String   @default("")
+  interviewerName  String   @default("")
+  status           String   @default("SCHEDULED") // SCHEDULED | ATTENDED | NO_SHOW | RESCHEDULED | CANCELLED
+  result           String   @default("PENDING") // PENDING | SELECTED | REJECTED | ON_HOLD
+  rescheduleCount  Int      @default(0)
+  remarks          String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  candidate      Candidate      @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  client         Client         @relation(fields: [clientId], references: [id])
+  jobRequirement JobRequirement @relation(fields: [jobRequirementId], references: [id])
+  scheduledBy    TeamMember     @relation(fields: [scheduledById], references: [id])
+
+  @@index([organizationId, scheduledById, interviewAt])
+  @@map("interviews")
+}
+
+model DailyReport {
+  id                  String    @id @default(uuid())
+  organizationId      String
+  reportDate          String    // YYYY-MM-DD
+  recruiterId         String
+  managerId           String
+  totalSourced        Int       @default(0)
+  directSourced       Int       @default(0)
+  vendorSourced       Int       @default(0)
+  interviewsScheduled Int       @default(0)
+  interviewsAttended  Int       @default(0)
+  noShow              Int       @default(0)
+  selected            Int       @default(0)
+  rejected            Int       @default(0)
+  pending             Int       @default(0)
+  joined              Int       @default(0)
+  dailyTarget         Int       @default(10)
+  achievementPct      Float     @default(0)
+  status              String    @default("DRAFT") // DRAFT | PENDING | UNDER_REVIEW | APPROVED | RETURNED | REJECTED
+  cutoffStatus        String    @default("ON_TIME") // ON_TIME | LATE
+  lateRemarks         String    @default("")
+  isLocked            Boolean   @default(false)
+  submittedAt         DateTime?
+  verifiedAt          DateTime?
+  reviewedById        String?
+  reviewedAt          DateTime?
+  remarks             String    @default("")
+  managerRemarks      String    @default("")
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  recruiter    TeamMember       @relation(fields: [recruiterId], references: [id])
+  manager      Manager          @relation(fields: [managerId], references: [id])
+  reviewedBy   User?            @relation("DailyReportReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  approvals    ReportApproval[]
+
+  @@unique([recruiterId, reportDate])
+  @@index([organizationId, managerId, status])
+  @@map("daily_reports")
+}
+
+model ReportApproval {
+  id            String   @id @default(uuid())
+  dailyReportId String
+  action        String   // SUBMITTED | APPROVED | RETURNED | REOPENED
+  actorId       String
+  remarks       String   @default("")
+  createdAt     DateTime @default(now())
+
+  dailyReport DailyReport @relation(fields: [dailyReportId], references: [id], onDelete: Cascade)
+  actor       User        @relation("ReportActor", fields: [actorId], references: [id])
+
+  @@index([dailyReportId])
+  @@map("report_approvals")
+}
+
+model RecruitmentTarget {
+  id              String   @id @default(uuid())
+  organizationId  String
+  managerId       String
+  teamMemberId    String
+  periodType      String   @default("WEEKLY") // DAILY | WEEKLY | MONTHLY
+  targetDate      String   // YYYY-MM-DD
+  sourcingTarget  Int      @default(10)
+  interviewTarget Int      @default(6)
+  selectionTarget Int      @default(2)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  manager      Manager      @relation(fields: [managerId], references: [id])
+  teamMember   TeamMember   @relation(fields: [teamMemberId], references: [id], onDelete: Cascade)
+
+  @@unique([teamMemberId, periodType, targetDate])
+  @@index([organizationId, managerId])
+  @@map("recruitment_targets")
+}
+
+model Notification {
+  id             String   @id @default(uuid())
+  organizationId String
+  recipientId    String
+  title          String
+  message        String
+  category       String   @default("SYSTEM") // REPORT | VERIFICATION | INTERVIEW | SYSTEM
+  linkUrl        String   @default("")
+  isRead         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  recipient    User         @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, recipientId, isRead])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id             String   @id @default(uuid())
+  organizationId String
+  actorId        String?
+  action         String
+  entityType     String
+  entityId       String   @default("")
+  changesJson    String   @default("{}")
+  ipAddress      String?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actor        User?        @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model CandidateStatusHistory {
+  id             String   @id @default(uuid())
+  organizationId String
+  candidateId    String
+  fromStatus     String   @default("")
+  toStatus       String
+  changedById    String?
+  remarks        String   @default("")
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  candidate    Candidate    @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  changedBy    User?        @relation("StatusChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, candidateId])
+  @@map("candidate_status_history")
+}
+
+model ClientTeamMemberAssignment {
+  id             String   @id @default(uuid())
+  organizationId String
+  clientId       String
+  teamMemberId   String
+  assignedById   String?
+  isActive       Boolean  @default(true)
+  notes          String   @default("")
+  assignedAt     DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  client       Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  teamMember   TeamMember   @relation(fields: [teamMemberId], references: [id], onDelete: Cascade)
+  assignedBy   User?        @relation("ClientAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@unique([clientId, teamMemberId])
+  @@index([organizationId, teamMemberId, isActive])
+  @@index([organizationId, clientId, isActive])
+  @@map("client_team_member_assignments")
+}
+
+model DirectoryEntry {
+  id               String   @id @default(uuid())
+  organizationId   String
+  recordType       String   // VENDOR | COLLEGE
+  name             String
+  city             String
+  state            String   @default("")
+  address          String   @default("")
+  contactPerson    String   @default("")
+  designation      String   @default("")
+  primaryPhone     String   @default("")
+  alternatePhone   String   @default("")
+  email            String   @default("")
+  website          String   @default("")
+  category         String   @default("")
+  courses          String   @default("")
+  serviceLocations String   @default("")
+  notes            String   @default("")
+  isActive         Boolean  @default(true)
+  createdById      String?
+  updatedById      String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User?                      @relation("DirectoryCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy    User?                      @relation("DirectoryUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  activities   DirectoryActivityHistory[]
+
+  @@index([organizationId, recordType, isActive])
+  @@index([organizationId, city])
+  @@map("directory_entries")
+}
+
+model ImportBatch {
+  id            String   @id @default(uuid())
+  organizationId String
+  importType     String   // DIRECTORY | SOURCED_CANDIDATES
+  fileName       String
+  storedFileName String?
+  totalRows      Int      @default(0)
+  importedCount Int      @default(0)
+  skippedCount  Int      @default(0)
+  failedCount   Int      @default(0)
+  errorsJson    String   @default("[]")
+  uploadedById  String?
+  createdAt     DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  uploadedBy   User?        @relation("ImportUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, importType, createdAt])
+  @@map("import_batches")
+}
+
+model ReferralConfig {
+  id                      String   @id @default(uuid())
+  organizationId          String   @unique
+  eligibilityDaysAfterDoj Int      @default(30)
+  paymentAmount           Float    @default(0)
+  currency                String   @default("INR")
+  reminderLeadDays        Int      @default(3)
+  isActive                Boolean  @default(true)
+  notes                   String   @default("")
+  updatedById             String?
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  updatedBy    User?        @relation("ReferralConfigUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("referral_configs")
+}
+
+model IncentiveConfig {
+  id                String   @id @default(uuid())
+  organizationId    String   @unique
+  isActive          Boolean  @default(true)
+  presetName        String   @default("Weekly Target Exceeded Bonus")
+  incentiveAmount   Float    @default(1000)
+  perExtraCandidate Float    @default(0)
+  currency          String   @default("INR")
+  description       String   @default("Earned automatically when weekly sourced candidates exceed your assigned weekly target.")
+  updatedById       String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  updatedBy    User?        @relation("IncentiveConfigUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("incentive_configs")
+}
+
+model InternalReferral {
+  id                      String    @id @default(uuid())
+  organizationId          String
+  candidateId             String    @unique
+  recruiterId             String
+  referringEmployeeCode   String
+  referringEmployeeName   String    @default("")
+  referredCandidateName   String
+  referredCandidateMobile String
+  doj                     String?   // YYYY-MM-DD
+  eligibilityDaysSnapshot Int?
+  paymentAmountSnapshot   Float?
+  eligibleDate            String?   // YYYY-MM-DD
+  reminderDate            String?   // YYYY-MM-DD
+  paymentStatus           String    @default("PENDING") // PENDING | ELIGIBLE | PAID | INELIGIBLE
+  paidAt                  DateTime?
+  reminderSentAt          DateTime?
+  remarks                 String    @default("")
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  candidate    Candidate    @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  recruiter    TeamMember   @relation(fields: [recruiterId], references: [id])
+
+  @@index([organizationId, recruiterId, paymentStatus])
+  @@index([organizationId, referringEmployeeCode])
+  @@map("internal_referrals")
+}
+
+model VendorApprovalHistory {
+  id             String   @id @default(uuid())
+  organizationId String
+  vendorId       String
+  action         String   // DRAFT | SUBMITTED | UNDER_REVIEW | APPROVED | REJECTED
+  actorId        String?
+  remarks        String   @default("")
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  vendor       Vendor       @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  actor        User?        @relation("VendorApprovalActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, vendorId, createdAt])
+  @@map("vendor_approval_history")
+}
+
+model CandidateReassignmentRequest {
+  id              String    @id @default(uuid())
+  organizationId  String
+  candidateId     String
+  requestedById   String
+  targetClientId  String?
+  targetJobId     String?
+  reason          String    @default("")
+  status          String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  reviewedById    String?
+  reviewRemarks   String    @default("")
+  reviewedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  candidate    Candidate    @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  requestedBy  User         @relation("ReassignmentRequestedBy", fields: [requestedById], references: [id], onDelete: Cascade)
+  reviewedBy   User?        @relation("ReassignmentReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, candidateId])
+  @@map("candidate_reassignment_requests")
+}
+
+model JobRecruiterAssignment {
+  id               String   @id @default(uuid())
+  organizationId   String
+  jobRequirementId String
+  teamMemberId     String
+  assignedById     String?
+  isActive         Boolean  @default(true)
+  assignedAt       DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  jobRequirement JobRequirement @relation(fields: [jobRequirementId], references: [id], onDelete: Cascade)
+  teamMember     TeamMember     @relation(fields: [teamMemberId], references: [id], onDelete: Cascade)
+  assignedBy     User?          @relation("JobRecruiterAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@unique([jobRequirementId, teamMemberId])
+  @@index([organizationId, teamMemberId, isActive])
+  @@map("job_recruiter_assignments")
+}
+
+model ClientVendorAssignment {
+  id             String   @id @default(uuid())
+  organizationId String
+  clientId       String
+  vendorId       String
+  assignedById   String?
+  isActive       Boolean  @default(true)
+  assignedAt     DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  client       Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  vendor       Vendor       @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  assignedBy   User?        @relation("ClientVendorAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@unique([clientId, vendorId])
+  @@index([organizationId, clientId, isActive])
+  @@index([organizationId, vendorId, isActive])
+  @@map("client_vendor_assignments")
+}
+
+model JobVendorAssignment {
+  id               String   @id @default(uuid())
+  organizationId   String
+  jobRequirementId String
+  vendorId         String
+  assignedById     String?
+  isActive         Boolean  @default(true)
+  assignedAt       DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  jobRequirement JobRequirement @relation(fields: [jobRequirementId], references: [id], onDelete: Cascade)
+  vendor         Vendor         @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  assignedBy     User?          @relation("JobVendorAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@unique([jobRequirementId, vendorId])
+  @@index([organizationId, jobRequirementId, isActive])
+  @@map("job_vendor_assignments")
+}
+
+model FeaturePermission {
+  id             String   @id @default(uuid())
+  organizationId String
+  role           String?  // SUPER_ADMIN | BUSINESS_HEAD | MANAGER | RECRUITER (null when user override)
+  userId         String?  // Optional user-level override
+  featureKey     String   // e.g. CANDIDATE_DIRECTORY, MY_SOURCED, TARGET_MONITOR, PERFORMANCE_MONITOR, DAILY_REPORT, VENDORS_COLLEGES, CLIENTS_JOBS, INSTANT_REPORTS, ADMIN_CONFIG
+  canView        Boolean  @default(true)
+  canCreate      Boolean  @default(false)
+  canEdit        Boolean  @default(false)
+  canDelete      Boolean  @default(false)
+  canApprove     Boolean  @default(false)
+  canExport      Boolean  @default(true)
+  dataScope      String   @default("OWN") // OWN | ASSIGNED | TEAM | ORG
+  updatedById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User?        @relation("FeaturePermissionUser", fields: [userId], references: [id], onDelete: Cascade)
+  updatedBy    User?        @relation("FeaturePermissionUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, role, featureKey])
+  @@index([organizationId, userId, featureKey])
+  @@map("feature_permissions")
+}
+
+model ReportingConfig {
+  id                   String   @id @default(uuid())
+  organizationId       String   @unique
+  cutoffTime           String   @default("19:00") // HH:mm 24-hour format
+  timeZone             String   @default("Asia/Kolkata")
+  effectiveFrom        String   @default("2026-01-01") // YYYY-MM-DD
+  gracePeriodMinutes   Int      @default(15)
+  lateSubmissionPolicy String   @default("ALLOW_WITH_REMARK") // ALLOW_WITH_REMARK | FLAG_LATE | BLOCK
+  reminderLeadMinutes  Int      @default(30)
+  isActive             Boolean  @default(true)
+  updatedById          String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  updatedBy    User?        @relation("ReportingConfigUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("reporting_configs")
+}
+
+model DirectoryActivityHistory {
+  id               String   @id @default(uuid())
+  organizationId   String
+  directoryEntryId String
+  action           String   // CREATED | UPDATED | BULK_IMPORTED | DEACTIVATED | REACTIVATED
+  actorId          String?
+  remarks          String   @default("")
+  createdAt        DateTime @default(now())
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  directoryEntry DirectoryEntry @relation(fields: [directoryEntryId], references: [id], onDelete: Cascade)
+  actor          User?          @relation("DirectoryActivityActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, directoryEntryId, createdAt])
+  @@map("directory_activity_history")
+}
