@@ -215,7 +215,6 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 | Role | Email | Default Password | Landing Portal |
 |---|---|---|---|
-| **Super Admin** | `admin@stancosolutions.com` | `Stanco@123` | `/admin` |
 | **Business Head** | `businesshead@stancosolutions.com` | `Stanco@123` | `/business-head` |
 | **Manager** | `manager@stancosolutions.com` | `Stanco@123` | `/manager` |
 | **Recruiter** | `prakash.r@stancosolutions.com` | `Stanco@123` | `/recruiter` |
