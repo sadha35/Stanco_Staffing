@@ -19,7 +19,7 @@
 **STANCO GSMS (General Staffing Management System)** is a full-stack enterprise web application built for **STANCO Solutions** to unify end-to-end general staffing operations — connecting **Recruiters**, **Managers**, **Business Heads**, and **Super Admins** on a single platform from candidate sourcing through client billing.
 
 <p align="center">
-  <img src="docs/images/gsms-platform-preview.jpg" alt="STANCO GSMS Platform Preview" width="100%" />
+  <img src="docs/images/screen-login.png" alt="STANCO GSMS Login Page" width="100%" />
 </p>
 
 ### Key Highlights
@@ -78,6 +78,11 @@ STANCO GSMS enforces strict server-side Role-Based Access Control (**RBAC**) acr
 </p>
 
 ### 1. Recruiter Workspace (`/recruiter`)
+
+<p align="center">
+  <img src="docs/images/screen-recruiter-workspace.png" alt="STANCO GSMS Recruiter Workspace" width="100%" />
+</p>
+
 - **Hover-to-Open Candidate Entry**: Clean, collapsible candidate entry card that smoothly opens on hover/focus and auto-saves in-progress entries to `localStorage` across page refreshes.
 - **3 Sourcing Channels**: Single Candidate Entry, **Bulk Excel Upload** (with template download & validation preview), and **CV Upload with Deterministic Auto-Fill** (PDF / DOCX / TXT).
 - **My Candidates & Collapsible Filters**: Multi-criteria filtering (Client, Status, Sort, Date Range) and **Bulk Status Update** inside a collapsible filter drawer.
@@ -86,15 +91,29 @@ STANCO GSMS enforces strict server-side Role-Based Access Control (**RBAC**) acr
 - **Client-Requirement Incentive Banner**: Automatically unlocks when cumulative Joined candidates meet/exceed the assigned client's overall requirement (auto-hides after 10 seconds with a **View Incentive** pill).
 
 ### 2. Manager Operations (`/manager`)
+
+<p align="center">
+  <img src="docs/images/screen-manager-overview.png" alt="STANCO GSMS Manager Overview" width="100%" />
+</p>
+
 - **Team Overview & Lifecycle KPIs**: Live team sourcing, interview, selection, joining, and billing funnel with consolidated timeline filtering (`Today`, `This Week`, `This Month`, `Q1–Q4`, `Custom`).
 - **Auto-Calculated Target Assignment**: Assign `Daily`, `Weekly`, or `Monthly` targets — Target End Date and target quotas auto-calculate from the Start Date and Period while remaining fully editable.
 - **Incentive & Internal Referral Policy Management**: Configure client-requirement fulfillment incentive presets, payout amounts, and employee referral DOJ eligibility windows.
 - **Direct Candidate Sourcing (`/manager/sourcing`)**: Hover-to-open direct candidate entry, **Bulk Excel Upload**, collapsible filters, and bulk status updates.
 - **Daily Report Verification (`/reports`)**: Review auto-submitted recruiter reports, inspect attached CVs & Bulk Excel files inline, and **Approve & Lock** or **Return** with remarks.
+
+<p align="center">
+  <img src="docs/images/screen-daily-reports.png" alt="STANCO GSMS Daily Reports Verification" width="100%" />
+</p>
 - **Clients & Requirements (`/clients`)**: Manage client accounts, commercials & document attachments, job requirements with JD images, recruiter allocations, and vendor mappings.
 - **Vendors & Colleges (`/vendors-colleges`)**: Onboard vendors with MSA/commercial documents, manage colleges, and track partner timelines.
 
 ### 3. Business Head BI (`/business-head`)
+
+<p align="center">
+  <img src="docs/images/screen-business-head-analytics.png" alt="STANCO GSMS Business Head Analytics" width="100%" />
+</p>
+
 - **Executive Summary Dashboard**: Organization-wide KPIs, top recruiters leaderboard, sourcing channel breakdown, and direct quick links into all analytics modules.
 - **7-Module Analytics Suite (`/business-head/analytics/*`)**:
   1. **Staffing Performance**: Executive KPIs, recruitment lifecycle funnel, monthly sourcing vs. joining trends, and stage distributions.
